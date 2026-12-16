@@ -59,3 +59,9 @@
 - **Decision:** `widgets.<type>: { html: string }` — сниппет кабинета (`div` + внешний `script` с `src` http(s), опционально `data-che-options` / `data-che-colors` / `id`). Парсер `htmlparser2` без исполнения: запрет inline body, чужих тегов/атрибутов → канонический HTML. `parseWidgetHtml` → `{ scriptSrc, containerId?, options?, colors? }` для Embed через `createElement` (без `dangerouslySetInnerHTML`).
 - **Why:** как баннер — QA вставляет код из кабинета; защита от inline JS / on* / javascript:.
 - **Rejected:** раздельные scriptSrc/containerId/options; сырой HTML в DOM.
+
+## 2026-12-16 — Hub configured slots
+
+- **Decision:** client feature `features/hub` (`Hub`); тонкий `app/page.tsx`. Config-ссылка всегда; Embed-ссылки из `listConfiguredSlots` + `pathForEmbedSlot` (entity). Гидрация storage — тот же `useSyncExternalStore` + seed state, что ConfigEditor. Подписи слотов — как на Config («Ссылка» / «Баннер» / «Виджет {type}»).
+- **Why:** спека US9–10; localStorage только на клиенте; path helper переиспользуется Embed-редиректами.
+- **Rejected:** server hub без storage; показывать все слоты «серыми»; дублировать path map в UI.

@@ -9,6 +9,7 @@ import {
   listConfiguredSlots,
   loadConfig,
   parseConfigJson,
+  pathForEmbedSlot,
   sanitizeBannerHtml,
   sanitizeWidgetHtml,
   saveConfig,
@@ -181,6 +182,16 @@ describe("LandingsConfig", () => {
     const storage = createMemoryStorage();
     saveConfig({ banners: { html: SAFE_BANNER_HTML } }, storage);
     expect(isSlotConfigured("banners", loadConfig(storage))).toBe(true);
+  });
+
+  it("pathForEmbedSlot maps each Embed slot id to its route", () => {
+    expect(pathForEmbedSlot("links")).toBe("/links");
+    expect(pathForEmbedSlot("banners")).toBe("/banners");
+    expect(pathForEmbedSlot("widgets.travel-sw")).toBe("/widgets/travel-sw");
+    expect(pathForEmbedSlot("widgets.mortgage-wl")).toBe(
+      "/widgets/mortgage-wl",
+    );
+    expect(pathForEmbedSlot("widgets.osago-sw")).toBe("/widgets/osago-sw");
   });
 
   it("widget HTML sanitize → external script only, rejects inline/on*", () => {

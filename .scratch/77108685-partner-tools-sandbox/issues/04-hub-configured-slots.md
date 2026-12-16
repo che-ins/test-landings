@@ -4,8 +4,8 @@
 
 **Blocked by:** 02 (LandingsConfig + acceptance tests), 03 (Config page)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] На `/` всегда есть ссылка на Config
-- [ ] Ссылки на Embed появляются только если `isSlotConfigured` для соответствующего слота
-- [ ] После сохранения слота на Config и возврата на хаб ссылка на этот слот видна
+- [x] На `/` всегда есть ссылка на Config
+- [x] Ссылки на Embed появляются только если `isSlotConfigured` для соответствующего слота
+- [x] После сохранения слота на Config и возврата на хаб ссылка на этот слот видна

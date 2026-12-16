@@ -5,6 +5,7 @@ export {
 } from "./model/banner-html";
 export { STORAGE_KEY } from "./model/constants";
 export { LandingsConfigValidationError, parseConfigJson } from "./model/parse";
+export { pathForEmbedSlot } from "./model/paths";
 export { isSlotConfigured, listConfiguredSlots } from "./model/slots";
 export {
   exportConfigJson,
