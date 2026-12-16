@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import {
   exportConfigJson,
   importConfigJson,
@@ -28,6 +28,7 @@ import {
   buttonSecondaryClassName,
   inputClassName,
 } from "@/shared/ui/form-controls";
+import { Toast } from "@/shared/ui/Toast";
 import { Field } from "./field";
 
 type Status =
@@ -51,6 +52,7 @@ export function ConfigEditor() {
   const [jsonDraft, setJsonDraft] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [ready, setReady] = useState(false);
+  const dismissStatus = useCallback(() => setStatus({ kind: "idle" }), []);
 
   if (isClient && !ready) {
     const loaded = loadConfig(window.localStorage);
@@ -154,16 +156,11 @@ export function ConfigEditor() {
       </div>
 
       {status.kind !== "idle" ? (
-        <p
-          className={
-            status.kind === "ok"
-              ? "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-              : "rounded border border-border bg-surface px-3 py-2 text-sm text-danger"
-          }
-          role="status"
-        >
-          {status.message}
-        </p>
+        <Toast
+          message={status.message}
+          tone={status.kind}
+          onDismiss={dismissStatus}
+        />
       ) : null}
 
       <section className="flex flex-col gap-4 rounded border border-border bg-surface p-4">

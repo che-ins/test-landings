@@ -65,3 +65,9 @@
 - **Decision:** client feature `features/hub` (`Hub`); тонкий `app/page.tsx`. Config-ссылка всегда; Embed-ссылки из `listConfiguredSlots` + `pathForEmbedSlot` (entity). Гидрация storage — тот же `useSyncExternalStore` + seed state, что ConfigEditor. Подписи слотов — как на Config («Ссылка» / «Баннер» / «Виджет {type}»).
 - **Why:** спека US9–10; localStorage только на клиенте; path helper переиспользуется Embed-редиректами.
 - **Rejected:** server hub без storage; показывать все слоты «серыми»; дублировать path map в UI.
+
+## 2026-12-16 — Config status as toast
+
+- **Decision:** feedback Save / copy / paste JSON — `shared/ui/Toast` (fixed bottom, auto-dismiss ~3s), не inline-баннер в форме.
+- **Why:** сообщение о сохранении не сдвигает форму и видно у кнопки Save внизу страницы.
+- **Rejected:** sonner/библиотека тостов — для одного feedback в sandbox избыточно.
