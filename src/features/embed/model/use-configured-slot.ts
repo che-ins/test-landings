@@ -18,10 +18,6 @@ type SlotState =
   | { status: "redirect" }
   | { status: "ready"; config: LandingsConfigData };
 
-/**
- * Читает слот из localStorage. Пустой / не configured → replace на Config.
- * Возвращает config только когда слот готов к Embed; иначе null (pending/redirect).
- */
 export const useConfiguredSlot = (
   slotId: EmbedSlotId,
 ): LandingsConfigData | null => {

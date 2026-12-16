@@ -1,9 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useConfiguredSlot } from "../model/use-configured-slot";
 
 export function LinksEmbed() {
+  const router = useRouter();
   const config = useConfiguredSlot("links");
+  const linksMissing = config !== null && config.links === undefined;
+
+  useEffect(() => {
+    if (linksMissing) {
+      router.replace("/config");
+    }
+  }, [linksMissing, router]);
+
   if (config === null || config.links === undefined) {
     return null;
   }
