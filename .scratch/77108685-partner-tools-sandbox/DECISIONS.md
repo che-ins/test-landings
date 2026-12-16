@@ -14,9 +14,9 @@
 
 ## 2026-12-16 — Pre-commit checker
 
-- **Decision:** husky pre-commit → `npm run check:commit` (`tsc --noEmit` + `eslint src --max-warnings=0`). Пока без prettier/knip/jest — добавим, когда появятся format-контур и acceptance-тесты.
-- **Why:** package lint на commit — ответственность leaf (не Metarepo `leaf-pre-commit`); как у ifl/casco через `check:commit`.
-- **Rejected:** только ручной `npm run lint`; полный `check` с тестами до появления test runner.
+- **Decision:** husky pre-commit → `npm run check:commit`. После тикета 02: `tsc --noEmit` + `eslint` + `vitest run`. Пока без prettier/knip.
+- **Why:** package lint/tests на commit — ответственность leaf (не Metarepo `leaf-pre-commit`); как у ifl/casco через `check:commit`.
+- **Rejected:** только ручной `npm run lint`.
 
 ## 2026-12-16 — Feature-Sliced Design (FSD)
 
@@ -29,3 +29,15 @@
   - Hub / Embed → тонкие `src/app/**/page.tsx` (+ client-компоненты рядом при необходимости)
   - Shell → `widgets/app-shell`
   - стили/утилиты без домена → `shared`
+
+## 2026-12-16 — Vitest for LandingsConfig acceptance bar
+
+- **Decision:** Vitest (node env) как единственный test runner leaf; acceptance bar — unit/тонкие тесты публичного API `entities/landings-config`. `check:commit` = lint + `vitest run`.
+- **Why:** в leaf тестов не было; спека явно допускает Vitest; org в основном на Jest, но для greenfield Next 16 + pure helper без DOM/RTL Vitest проще и достаточен.
+- **Rejected:** Jest «как везде в org» — лишний boilerplate для одного thin seam; Playwright e2e — out of scope Testing Decisions.
+
+## 2026-12-16 — LandingsConfig storage seam
+
+- **Decision:** `load`/`save`/`import` принимают `StorageLike` (getItem/setItem/removeItem); ключ `test-landings:config`; битый JSON при load → `{}` (как пустой); import валидирует целиком через `parseConfigJson` до записи.
+- **Why:** инъекция storage = testable seam без jsdom; atomic import закрывает case «не затирать storage молча».
+- **Rejected:** прямое чтение `localStorage` в модуле без DI — хуже тестируется; частичный merge при битом import.
