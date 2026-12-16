@@ -71,3 +71,9 @@
 - **Decision:** feedback Save / copy / paste JSON — `shared/ui/Toast` (fixed bottom, auto-dismiss ~3s), не inline-баннер в форме.
 - **Why:** сообщение о сохранении не сдвигает форму и видно у кнопки Save внизу страницы.
 - **Rejected:** sonner/библиотека тостов — для одного feedback в sandbox избыточно.
+
+## 2026-12-16 — Embed empty→Config helper
+
+- **Decision:** client feature `features/embed`: hook `useConfiguredSlot(slotId)` (load + `isSlotConfigured` → `router.replace('/config')`); `LinksEmbed` / `BannersEmbed`; тонкие `app/links` и `app/banners`. Баннер: `parseBannerHtml` → JSX `<a><img>`; parse fail → тот же redirect. Hook экспортирован для widget-страниц (тикет 06).
+- **Why:** спека — пустой слот → Config; один хелпер на все Embed; без `dangerouslySetInnerHTML`.
+- **Rejected:** дублировать redirect в каждой page; server redirect (нет localStorage на static export).

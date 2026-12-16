@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 (LandingsConfig + acceptance tests), 03 (Config page)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `/links` рендерит партнёрскую ссылку из слота обычным `<a>` (не сырой HTML)
-- [ ] `/banners` рендерит `<a><img>` из санитизированного `banners.html` через `parseBannerHtml` (без dangerouslySetInnerHTML)
-- [ ] Пустой / невалидный слот → client redirect на Config
-- [ ] Общий empty→Config (или эквивалент) доступен для widget-страниц
+- [x] `/links` рендерит партнёрскую ссылку из слота обычным `<a>` (не сырой HTML)
+- [x] `/banners` рендерит `<a><img>` из санитизированного `banners.html` через `parseBannerHtml` (без dangerouslySetInnerHTML)
+- [x] Пустой / невалидный слот → client redirect на Config
+- [x] Общий empty→Config (или эквивалент) доступен для widget-страниц
