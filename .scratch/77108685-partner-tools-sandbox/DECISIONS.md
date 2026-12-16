@@ -12,6 +12,12 @@
 - **Why:** спека — лаконичный собственный UI; песочница для QA, не маркетинг.
 - **Rejected:** Geist + dark mode из шаблона create-next-app.
 
+## 2026-12-16 — Pre-commit checker
+
+- **Decision:** husky pre-commit → `npm run check:commit` (`tsc --noEmit` + `eslint src --max-warnings=0`). Пока без prettier/knip/jest — добавим, когда появятся format-контур и acceptance-тесты.
+- **Why:** package lint на commit — ответственность leaf (не Metarepo `leaf-pre-commit`); как у ifl/casco через `check:commit`.
+- **Rejected:** только ручной `npm run lint`; полный `check` с тестами до появления test runner.
+
 ## 2026-12-16 — Feature-Sliced Design (FSD)
 
 - **Decision:** FSD как в `ifl/apps/client`: всё под `src/`, слои `app → widgets → features → entities → shared`. `src/app` = Next App Router + слой FSD `app` (тонкие `page.tsx` — композиция). Отдельный слой `_pages` не вводим. Alias `@/*` → `./src/*`.

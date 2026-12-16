@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "tsc --noEmit && eslint src --max-warnings=0",
+    "check:commit": "npm run lint",
+    "check": "npm run check:commit",
+    "prepare": "husky"
   },
   "dependencies": {
     "next": "16.5.2",
@@ -20,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "husky": "^9.1.7",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
