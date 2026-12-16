@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
-import { AppShell } from "@/widgets/app-shell";
+import { AppShell } from "@/widgets/appShell";
 import "@/shared/styles/globals.css";
 
 const sourceSans = Source_Sans_3({

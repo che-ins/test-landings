@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { parseBannerHtml, type BannerParts } from "@/entities/landings-config";
-import { useConfiguredSlot } from "../model/use-configured-slot";
+import { parseBannerHtml, type BannerParts } from "@/entities/landingsConfig";
+import { useConfiguredSlot } from "../model/useConfiguredSlot";
 
 type BannerParseState =
   | { status: "pending" }

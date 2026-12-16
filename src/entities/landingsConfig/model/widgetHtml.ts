@@ -9,7 +9,7 @@ import {
   hasInlineContent,
   isHttpUrl,
   isSafeDomId,
-} from "./html-utils";
+} from "./htmlUtils";
 
 const DATA_CHE_OPTIONS = "data-che-options";
 const DATA_CHE_COLORS = "data-che-colors";

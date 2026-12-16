@@ -2,7 +2,7 @@ export {
   parseBannerHtml,
   sanitizeBannerHtml,
   type BannerParts,
-} from "./model/banner-html";
+} from "./model/bannerHtml";
 export { STORAGE_KEY } from "./model/constants";
 export { LandingsConfigValidationError, parseConfigJson } from "./model/parse";
 export { pathForEmbedSlot } from "./model/paths";
@@ -28,4 +28,4 @@ export {
   parseWidgetHtml,
   sanitizeWidgetHtml,
   type WidgetParts,
-} from "./model/widget-html";
+} from "./model/widgetHtml";

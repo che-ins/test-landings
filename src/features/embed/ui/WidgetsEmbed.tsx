@@ -6,8 +6,8 @@ import {
   parseWidgetHtml,
   type WidgetParts,
   type WidgetType,
-} from "@/entities/landings-config";
-import { useConfiguredSlot } from "../model/use-configured-slot";
+} from "@/entities/landingsConfig";
+import { useConfiguredSlot } from "../model/useConfiguredSlot";
 
 type WidgetParseState =
   | { status: "pending" }

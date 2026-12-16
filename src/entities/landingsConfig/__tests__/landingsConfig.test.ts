@@ -15,7 +15,7 @@ import {
   saveConfig,
   STORAGE_KEY,
   type StorageLike,
-} from "@/entities/landings-config";
+} from "@/entities/landingsConfig";
 
 function createMemoryStorage(
   initial: Record<string, string> = {},

@@ -7,7 +7,7 @@ import {
   loadConfig,
   type EmbedSlotId,
   type LandingsConfigData,
-} from "@/entities/landings-config";
+} from "@/entities/landingsConfig";
 
 const subscribeNoop = () => () => {};
 const getClientTrue = () => true;

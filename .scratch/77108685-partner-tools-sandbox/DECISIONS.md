@@ -24,15 +24,16 @@
 - **Why:** единый канон с продуктовыми Next-фронтами org (`ifl`); `app` в `src` рядом со слоями, без корневого `app/` и без `_pages`.
 - **Rejected:** корневой Next `app/` + `_pages` из официального гайда FSD×Next — расходится с ifl.
 - **Следствия для тикетов:**
-  - `LandingsConfig` → `src/entities/landings-config` (model + public API)
-  - Config UI / import-export → `features`; страница — тонкий `src/app/config/page.tsx`
+  - `LandingsConfig` → `src/entities/landingsConfig` (model + public API)
+  - Config UI / import-export → `features/configEditor`; страница — тонкий `src/app/config/page.tsx`
   - Hub / Embed → тонкие `src/app/**/page.tsx` (+ client-компоненты рядом при необходимости)
-  - Shell → `widgets/app-shell`
+  - Shell → `widgets/appShell`
   - стили/утилиты без домена → `shared`
+  - Имена файлов/папок — camelCase (org naming-conventions); UI-компоненты — PascalCase; URL-сегменты App Router (`travel-sw` и т.п.) — как в спеке
 
 ## 2026-12-16 — Vitest for LandingsConfig acceptance bar
 
-- **Decision:** Vitest (node env) как единственный test runner leaf; acceptance bar — unit/тонкие тесты публичного API `entities/landings-config`. `check:commit` = lint + `vitest run`.
+- **Decision:** Vitest (node env) как единственный test runner leaf; acceptance bar — unit/тонкие тесты публичного API `entities/landingsConfig`. `check:commit` = lint + `vitest run`.
 - **Why:** в leaf тестов не было; спека явно допускает Vitest; org в основном на Jest, но для greenfield Next 16 + pure helper без DOM/RTL Vitest проще и достаточен.
 - **Rejected:** Jest «как везде в org» — лишний boilerplate для одного thin seam; Playwright e2e — out of scope Testing Decisions.
 
@@ -44,7 +45,7 @@
 
 ## 2026-12-16 — Config page UI
 
-- **Decision:** client feature `features/config-editor` (`ConfigEditor`); тонкий `app/config/page.tsx`. Поля по слотам; `options` виджета — textarea JSON; Save/`importConfigJson` через `window.localStorage`. «Вставить JSON» применяет textarea, clipboard — только если textarea пуст; при ошибке валидации storage не трогаем (atomic import в entity). Гидрация storage: `useSyncExternalStore` (client flag) + seed state при рендере (не sync setState в effect — eslint `set-state-in-effect`). Нейтральные class tokens полей/кнопок — `shared/ui/form-controls`.
+- **Decision:** client feature `features/configEditor` (`ConfigEditor`); тонкий `app/config/page.tsx`. Поля по слотам; `options` виджета — textarea JSON; Save/`importConfigJson` через `window.localStorage`. «Вставить JSON» применяет textarea, clipboard — только если textarea пуст; при ошибке валидации storage не трогаем (atomic import в entity). Гидрация storage: `useSyncExternalStore` (client flag) + seed state при рендере (не sync setState в effect — eslint `set-state-in-effect`). Нейтральные class tokens полей/кнопок — `shared/ui/formControls`.
 - **Why:** спека — отдельные поля + client + localStorage; FSD уже зафиксировал Config UI в `features`; shared для domain-free стилей.
 - **Rejected:** одна свалка HTML/JSON вместо полей; server component с storage; clipboard поверх непустого textarea.
 
@@ -77,6 +78,12 @@
 - **Decision:** client feature `features/embed`: hook `useConfiguredSlot(slotId)` (load + `isSlotConfigured` → `router.replace('/config')`); `LinksEmbed` / `BannersEmbed`; тонкие `app/links` и `app/banners`. Баннер: `parseBannerHtml` → JSX `<a><img>`; parse fail → тот же redirect. Hook экспортирован для widget-страниц (тикет 06).
 - **Why:** спека — пустой слот → Config; один хелпер на все Embed; без `dangerouslySetInnerHTML`.
 - **Rejected:** дублировать redirect в каждой page; server redirect (нет localStorage на static export).
+
+## 2026-12-16 — camelCase file/folder names
+
+- **Decision:** переименовать FSD-пути в `src/` с kebab на camelCase (`landingsConfig`, `configEditor`, `formState.ts`, …); React UI — PascalCase (`Field.tsx`); сегменты App Router с дефисом (`widgets/travel-sw`) не трогать — это URL/id слота из спеки.
+- **Why:** org naming-conventions + ifl (`useFormStepValidation.ts`, `userAuth/`); kebab был ошибочным отклонением.
+- **Rejected:** оставить kebab «как в публичном FSD-гайде».
 
 ## 2026-12-16 — Widget embed pages
 

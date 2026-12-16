@@ -1,4 +1,4 @@
-import { sanitizeBannerHtml } from "./banner-html";
+import { sanitizeBannerHtml } from "./bannerHtml";
 import { LandingsConfigValidationError } from "./errors";
 import { WIDGET_TYPES } from "./types";
 import type {
@@ -8,7 +8,7 @@ import type {
   WidgetSlot,
   WidgetType,
 } from "./types";
-import { sanitizeWidgetHtml } from "./widget-html";
+import { sanitizeWidgetHtml } from "./widgetHtml";
 
 export { LandingsConfigValidationError } from "./errors";
 

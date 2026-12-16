@@ -7,8 +7,8 @@ import {
   loadConfig,
   pathForEmbedSlot,
   type EmbedSlotId,
-} from "@/entities/landings-config";
-import { labelForEmbedSlot } from "../model/slot-label";
+} from "@/entities/landingsConfig";
+import { labelForEmbedSlot } from "../model/slotLabel";
 
 const subscribeNoop = () => () => {};
 const getClientTrue = () => true;

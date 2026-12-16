@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useConfiguredSlot } from "../model/use-configured-slot";
+import { useConfiguredSlot } from "../model/useConfiguredSlot";
 
 export function LinksEmbed() {
   const router = useRouter();

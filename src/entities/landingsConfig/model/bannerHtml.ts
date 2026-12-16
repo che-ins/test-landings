@@ -4,7 +4,7 @@ import { parseDocument } from "htmlparser2";
 import sanitizeHtml from "sanitize-html";
 
 import { LandingsConfigValidationError } from "./errors";
-import { escapeAttr, isElement, isHttpUrl } from "./html-utils";
+import { escapeAttr, isElement, isHttpUrl } from "./htmlUtils";
 
 const BANNER_SANITIZE: sanitizeHtml.IOptions = {
   allowedTags: ["a", "img"],

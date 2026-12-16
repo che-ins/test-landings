@@ -9,14 +9,14 @@ import {
   saveConfig,
   WIDGET_TYPES,
   type WidgetType,
-} from "@/entities/landings-config";
+} from "@/entities/landingsConfig";
 import {
   ConfigFormBuildError,
   configFromFormState,
   emptyFormState,
   formStateFromConfig,
   type ConfigFormState,
-} from "../model/form-state";
+} from "../model/formState";
 import {
   BANNERS_HTML_PLACEHOLDER,
   LINKS_LABEL_PLACEHOLDER,
@@ -27,9 +27,9 @@ import {
   buttonPrimaryClassName,
   buttonSecondaryClassName,
   inputClassName,
-} from "@/shared/ui/form-controls";
+} from "@/shared/ui/formControls";
 import { Toast } from "@/shared/ui/Toast";
-import { Field } from "./field";
+import { Field } from "./Field";
 
 type Status =
   | { kind: "idle" }

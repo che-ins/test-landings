@@ -1,9 +1,9 @@
-import { sanitizeBannerHtml } from "./banner-html";
+import { sanitizeBannerHtml } from "./bannerHtml";
 import { STORAGE_KEY } from "./constants";
 import { parseConfigJson } from "./parse";
 import type { LandingsConfigData, StorageLike, WidgetType } from "./types";
 import { WIDGET_TYPES } from "./types";
-import { sanitizeWidgetHtml } from "./widget-html";
+import { sanitizeWidgetHtml } from "./widgetHtml";
 
 const normalizeConfig = (config: LandingsConfigData): LandingsConfigData => {
   const next: LandingsConfigData = { ...config };

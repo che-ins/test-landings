@@ -5,7 +5,7 @@ import {
   WIDGET_TYPES,
   type LandingsConfigData,
   type WidgetType,
-} from "@/entities/landings-config";
+} from "@/entities/landingsConfig";
 
 export type ConfigFormState = {
   linksUrl: string;

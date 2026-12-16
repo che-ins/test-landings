@@ -1,4 +1,4 @@
-import type { EmbedSlotId, WidgetType } from "@/entities/landings-config";
+import type { EmbedSlotId, WidgetType } from "@/entities/landingsConfig";
 
 const LINKS_LABEL = "Ссылка";
 const BANNERS_LABEL = "Баннер";
