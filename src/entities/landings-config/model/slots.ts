@@ -1,8 +1,4 @@
-import type {
-  EmbedSlotId,
-  LandingsConfigData,
-  WidgetType,
-} from "./types";
+import type { EmbedSlotId, LandingsConfigData, WidgetType } from "./types";
 import { EMBED_SLOT_IDS } from "./types";
 
 const hasNonEmptyString = (value: string | undefined): boolean =>
@@ -23,16 +19,13 @@ export const isSlotConfigured = (
     return hasNonEmptyString(config.links?.url);
   }
   if (slotId === "banners") {
-    return (
-      hasNonEmptyString(config.banners?.imageUrl) &&
-      hasNonEmptyString(config.banners?.href)
-    );
+    return hasNonEmptyString(config.banners?.html);
   }
   const widgetType = widgetTypeFromSlotId(slotId);
   if (widgetType === null) {
     return false;
   }
-  return hasNonEmptyString(config.widgets?.[widgetType]?.scriptSrc);
+  return hasNonEmptyString(config.widgets?.[widgetType]?.html);
 };
 
 export const listConfiguredSlots = (

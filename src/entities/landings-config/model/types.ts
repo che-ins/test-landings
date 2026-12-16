@@ -22,14 +22,13 @@ export type LinksSlot = {
 };
 
 export type BannersSlot = {
-  imageUrl: string;
-  href: string;
+  /** Санитизированный сниппет кабинета: один безопасный `<a><img>` */
+  html: string;
 };
 
 export type WidgetSlot = {
-  scriptSrc: string;
-  containerId?: string;
-  options?: Record<string, unknown>;
+  /** Санитизированный сниппет кабинета: безопасный `<div>` + внешний `<script>` */
+  html: string;
 };
 
 export type LandingsConfigData = {

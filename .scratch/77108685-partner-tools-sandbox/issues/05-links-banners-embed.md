@@ -7,6 +7,6 @@
 **Status:** ready-for-agent
 
 - [ ] `/links` рендерит партнёрскую ссылку из слота обычным `<a>` (не сырой HTML)
-- [ ] `/banners` рендерит `<a><img>` из `imageUrl` + `href`
+- [ ] `/banners` рендерит `<a><img>` из санитизированного `banners.html` через `parseBannerHtml` (без dangerouslySetInnerHTML)
 - [ ] Пустой / невалидный слот → client redirect на Config
 - [ ] Общий empty→Config (или эквивалент) доступен для widget-страниц

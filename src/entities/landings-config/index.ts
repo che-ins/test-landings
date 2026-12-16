@@ -1,8 +1,10 @@
-export { STORAGE_KEY } from "./model/constants";
 export {
-  LandingsConfigValidationError,
-  parseConfigJson,
-} from "./model/parse";
+  parseBannerHtml,
+  sanitizeBannerHtml,
+  type BannerParts,
+} from "./model/banner-html";
+export { STORAGE_KEY } from "./model/constants";
+export { LandingsConfigValidationError, parseConfigJson } from "./model/parse";
 export { isSlotConfigured, listConfiguredSlots } from "./model/slots";
 export {
   exportConfigJson,
@@ -21,3 +23,8 @@ export {
   type WidgetSlot,
   type WidgetType,
 } from "./model/types";
+export {
+  parseWidgetHtml,
+  sanitizeWidgetHtml,
+  type WidgetParts,
+} from "./model/widget-html";

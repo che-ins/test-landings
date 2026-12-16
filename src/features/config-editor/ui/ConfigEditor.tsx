@@ -16,8 +16,13 @@ import {
   emptyFormState,
   formStateFromConfig,
   type ConfigFormState,
-  type WidgetFormFields,
 } from "../model/form-state";
+import {
+  BANNERS_HTML_PLACEHOLDER,
+  LINKS_LABEL_PLACEHOLDER,
+  LINKS_URL_PLACEHOLDER,
+  WIDGET_HTML_PLACEHOLDER,
+} from "../model/placeholders";
 import {
   buttonPrimaryClassName,
   buttonSecondaryClassName,
@@ -58,22 +63,6 @@ export function ConfigEditor() {
     patch: Partial<Pick<ConfigFormState, "linksUrl" | "linksLabel">>,
   ) => {
     setForm((prev) => ({ ...prev, ...patch }));
-  };
-
-  const updateBanners = (
-    patch: Partial<Pick<ConfigFormState, "bannersImageUrl" | "bannersHref">>,
-  ) => {
-    setForm((prev) => ({ ...prev, ...patch }));
-  };
-
-  const updateWidget = (type: WidgetType, patch: Partial<WidgetFormFields>) => {
-    setForm((prev) => ({
-      ...prev,
-      widgets: {
-        ...prev.widgets,
-        [type]: { ...prev.widgets[type], ...patch },
-      },
-    }));
   };
 
   const handleSave = () => {
@@ -179,14 +168,18 @@ export function ConfigEditor() {
 
       <section className="flex flex-col gap-4 rounded border border-border bg-surface p-4">
         <h2 className="text-lg font-semibold text-foreground">Ссылка</h2>
-        <Field id="links-url" label="URL">
+        <Field
+          id="links-url"
+          label="URL"
+          hint="Кабинет: короткая /a?… (luke / www)"
+        >
           <input
             id="links-url"
             className={inputClassName}
             type="url"
             value={form.linksUrl}
             onChange={(event) => updateLinks({ linksUrl: event.target.value })}
-            placeholder="https://…"
+            placeholder={LINKS_URL_PLACEHOLDER}
             autoComplete="off"
           />
         </Field>
@@ -199,6 +192,7 @@ export function ConfigEditor() {
             onChange={(event) =>
               updateLinks({ linksLabel: event.target.value })
             }
+            placeholder={LINKS_LABEL_PLACEHOLDER}
             autoComplete="off"
           />
         </Field>
@@ -206,30 +200,20 @@ export function ConfigEditor() {
 
       <section className="flex flex-col gap-4 rounded border border-border bg-surface p-4">
         <h2 className="text-lg font-semibold text-foreground">Баннер</h2>
-        <Field id="banners-image-url" label="imageUrl">
-          <input
-            id="banners-image-url"
-            className={inputClassName}
-            type="url"
-            value={form.bannersImageUrl}
+        <Field
+          id="banners-html"
+          label="HTML"
+          hint="Сниппет из кабинета. Save оставляет только безопасный a>img (без script/on*)."
+        >
+          <textarea
+            id="banners-html"
+            className={`${inputClassName} min-h-28 font-mono`}
+            value={form.bannersHtml}
             onChange={(event) =>
-              updateBanners({ bannersImageUrl: event.target.value })
+              setForm((prev) => ({ ...prev, bannersHtml: event.target.value }))
             }
-            placeholder="https://…/banner.png"
-            autoComplete="off"
-          />
-        </Field>
-        <Field id="banners-href" label="href">
-          <input
-            id="banners-href"
-            className={inputClassName}
-            type="url"
-            value={form.bannersHref}
-            onChange={(event) =>
-              updateBanners({ bannersHref: event.target.value })
-            }
-            placeholder="https://…"
-            autoComplete="off"
+            placeholder={BANNERS_HTML_PLACEHOLDER}
+            spellCheck={false}
           />
         </Field>
       </section>
@@ -242,47 +226,22 @@ export function ConfigEditor() {
           <h2 className="text-lg font-semibold text-foreground">
             {widgetTitle(type)}
           </h2>
-          <Field id={`${type}-script-src`} label="scriptSrc">
-            <input
-              id={`${type}-script-src`}
-              className={inputClassName}
-              type="url"
-              value={form.widgets[type].scriptSrc}
-              onChange={(event) =>
-                updateWidget(type, { scriptSrc: event.target.value })
-              }
-              placeholder="https://…/widget.js"
-              autoComplete="off"
-            />
-          </Field>
           <Field
-            id={`${type}-container-id`}
-            label="containerId"
-            hint="Необязательно"
-          >
-            <input
-              id={`${type}-container-id`}
-              className={inputClassName}
-              type="text"
-              value={form.widgets[type].containerId}
-              onChange={(event) =>
-                updateWidget(type, { containerId: event.target.value })
-              }
-              autoComplete="off"
-            />
-          </Field>
-          <Field
-            id={`${type}-options`}
-            label="options (JSON)"
-            hint={'Необязательно: объект, например {"partnerId":"…"}'}
+            id={`${type}-html`}
+            label="HTML"
+            hint="Сниппет из кабинета. Save оставляет только div + внешний script (data-che-options/colors)."
           >
             <textarea
-              id={`${type}-options`}
-              className={`${inputClassName} min-h-24 font-mono`}
-              value={form.widgets[type].optionsJson}
+              id={`${type}-html`}
+              className={`${inputClassName} min-h-36 font-mono`}
+              value={form.widgets[type]}
               onChange={(event) =>
-                updateWidget(type, { optionsJson: event.target.value })
+                setForm((prev) => ({
+                  ...prev,
+                  widgets: { ...prev.widgets, [type]: event.target.value },
+                }))
               }
+              placeholder={WIDGET_HTML_PLACEHOLDER}
               spellCheck={false}
             />
           </Field>

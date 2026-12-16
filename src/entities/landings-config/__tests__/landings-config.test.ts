@@ -5,9 +5,12 @@ import {
   exportConfigJson,
   importConfigJson,
   isSlotConfigured,
+  LandingsConfigValidationError,
   listConfiguredSlots,
   loadConfig,
   parseConfigJson,
+  sanitizeBannerHtml,
+  sanitizeWidgetHtml,
   saveConfig,
   STORAGE_KEY,
   type StorageLike,
@@ -30,6 +33,16 @@ function createMemoryStorage(
     },
   };
 }
+
+const SAFE_BANNER_HTML = `<a href="https://luke.cherehapa.ru/?partnerId=10443&srcsale=B">
+    <img src="https://che-static-production.s3.amazonaws.com/banner_image/5fda9342905f1.jpg" alt="cherehapa"/>
+</a>`;
+
+const SAFE_WIDGET_HTML = `<div id="che-smallWidget"></div>
+<script
+  data-che-options='{"partnerId":"20","marker":"qa1"}'
+  src="https://staticluke.cherehapa.ru/widgets/smallWidget.min.js">
+</script>`;
 
 describe("LandingsConfig", () => {
   it("empty storage → no Embed slot is configured", () => {
@@ -65,8 +78,7 @@ describe("LandingsConfig", () => {
       {
         widgets: {
           "travel-sw": {
-            scriptSrc: "https://cdn.example/travel-sw.js",
-            containerId: "che-travel-sw",
+            html: SAFE_WIDGET_HTML,
           },
         },
       },
@@ -86,13 +98,12 @@ describe("LandingsConfig", () => {
     const payload = {
       links: { url: "https://funk.example/a", label: "A" },
       banners: {
-        imageUrl: "https://cdn.example/b.png",
-        href: "https://funk.example/b",
+        html: sanitizeBannerHtml(SAFE_BANNER_HTML),
       },
       widgets: {
         "osago-sw": {
-          scriptSrc: "https://cdn.example/osago.js",
-          options: { partnerId: "p1" },
+          html: sanitizeWidgetHtml(`<div id="che-osago-sw"></div>
+<script data-che-options='{"partnerId":"p1"}' src="https://cdn.example/osago.js"></script>`),
         },
       },
     };
@@ -116,12 +127,11 @@ describe("LandingsConfig", () => {
     const before = storage.getItem(STORAGE_KEY);
 
     expect(() => importConfigJson("{not-json", storage)).toThrow();
-    expect(() => importConfigJson(JSON.stringify({ foo: 1 }), storage)).toThrow();
     expect(() =>
-      importConfigJson(
-        JSON.stringify({ links: { url: 42 } }),
-        storage,
-      ),
+      importConfigJson(JSON.stringify({ foo: 1 }), storage),
+    ).toThrow();
+    expect(() =>
+      importConfigJson(JSON.stringify({ links: { url: 42 } }), storage),
     ).toThrow();
 
     expect(storage.getItem(STORAGE_KEY)).toBe(before);
@@ -132,10 +142,12 @@ describe("LandingsConfig", () => {
     const config = parseConfigJson(
       JSON.stringify({
         links: { url: "" },
-        banners: { imageUrl: "https://cdn.example/x.png", href: "" },
+        banners: { html: "" },
         widgets: {
-          "mortgage-wl": { scriptSrc: "   " },
-          "travel-wl": { scriptSrc: "https://cdn.example/ok.js" },
+          "mortgage-wl": { html: "   " },
+          "travel-wl": {
+            html: `<div><script src="https://cdn.example/ok.js"></script></div>`,
+          },
         },
       }),
     );
@@ -144,5 +156,53 @@ describe("LandingsConfig", () => {
     expect(isSlotConfigured("banners", config)).toBe(false);
     expect(isSlotConfigured("widgets.mortgage-wl", config)).toBe(false);
     expect(isSlotConfigured("widgets.travel-wl", config)).toBe(true);
+  });
+
+  it("banner HTML sanitize → keeps safe a>img, rejects script/javascript", () => {
+    const sanitized = sanitizeBannerHtml(
+      `${SAFE_BANNER_HTML}<script>alert(1)</script>`,
+    );
+    expect(sanitized).toContain("luke.cherehapa.ru");
+    expect(sanitized).toContain("banner_image/5fda9342905f1.jpg");
+    expect(sanitized).not.toContain("<script");
+
+    expect(() =>
+      sanitizeBannerHtml(
+        `<a href="javascript:alert(1)"><img src="https://cdn.example/x.png" alt="x"/></a>`,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
+    expect(() =>
+      sanitizeBannerHtml(
+        `<img src="https://cdn.example/x.png" onerror="alert(1)" alt="x"/>`,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
+    const storage = createMemoryStorage();
+    saveConfig({ banners: { html: SAFE_BANNER_HTML } }, storage);
+    expect(isSlotConfigured("banners", loadConfig(storage))).toBe(true);
+  });
+
+  it("widget HTML sanitize → external script only, rejects inline/on*", () => {
+    const sanitized = sanitizeWidgetHtml(SAFE_WIDGET_HTML);
+    expect(sanitized).toContain('id="che-smallWidget"');
+    expect(sanitized).toContain("smallWidget.min.js");
+    expect(sanitized).toContain("data-che-options");
+
+    expect(() =>
+      sanitizeWidgetHtml(
+        `<div id="che-smallWidget"></div><script src="https://cdn.example/x.js">alert(1)</script>`,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
+    expect(() =>
+      sanitizeWidgetHtml(`<script src="javascript:alert(1)"></script>`),
+    ).toThrow(LandingsConfigValidationError);
+
+    expect(() =>
+      sanitizeWidgetHtml(
+        `<div id="x" onclick="alert(1)"></div><script src="https://cdn.example/x.js"></script>`,
+      ),
+    ).toThrow(LandingsConfigValidationError);
   });
 });

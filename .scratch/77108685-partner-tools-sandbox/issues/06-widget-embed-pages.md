@@ -7,7 +7,7 @@
 **Status:** ready-for-agent
 
 - [ ] Все пять маршрутов виджетов существуют и читают свой слот из LandingsConfig
-- [ ] Script создаётся в эффекте с `src = scriptSrc`, append; cleanup при unmount
-- [ ] Options/containerId применяются так, как требуют виджеты партнёра (сверка с кабинетом при implement)
+- [ ] `parseWidgetHtml(slot.html)` → script создаётся в эффекте с `src`/data-атрибутами; cleanup при unmount
+- [ ] containerId / data-che-options / data-che-colors из санитизированного сниппета
 - [ ] Пустой слот → redirect на Config через общий хелпер из 05
 - [ ] Нет `dangerouslySetInnerHTML`

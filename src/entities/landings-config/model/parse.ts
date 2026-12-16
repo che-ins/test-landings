@@ -1,3 +1,5 @@
+import { sanitizeBannerHtml } from "./banner-html";
+import { LandingsConfigValidationError } from "./errors";
 import { WIDGET_TYPES } from "./types";
 import type {
   BannersSlot,
@@ -6,29 +8,12 @@ import type {
   WidgetSlot,
   WidgetType,
 } from "./types";
+import { sanitizeWidgetHtml } from "./widget-html";
 
-export class LandingsConfigValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "LandingsConfigValidationError";
-  }
-}
+export { LandingsConfigValidationError } from "./errors";
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-const readOptionalString = (
-  value: unknown,
-  field: string,
-): string | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (typeof value !== "string") {
-    throw new LandingsConfigValidationError(`${field} must be a string`);
-  }
-  return value;
-};
 
 const parseLinks = (value: unknown): LinksSlot | undefined => {
   if (value === undefined) {
@@ -40,10 +25,13 @@ const parseLinks = (value: unknown): LinksSlot | undefined => {
   if (typeof value.url !== "string") {
     throw new LandingsConfigValidationError("links.url must be a string");
   }
-  const label = readOptionalString(value.label, "links.label");
-  return label === undefined
-    ? { url: value.url }
-    : { url: value.url, label };
+  if (value.label === undefined) {
+    return { url: value.url };
+  }
+  if (typeof value.label !== "string") {
+    throw new LandingsConfigValidationError("links.label must be a string");
+  }
+  return { url: value.url, label: value.label };
 };
 
 const parseBanners = (value: unknown): BannersSlot | undefined => {
@@ -53,46 +41,42 @@ const parseBanners = (value: unknown): BannersSlot | undefined => {
   if (!isPlainObject(value)) {
     throw new LandingsConfigValidationError("banners must be an object");
   }
-  if (typeof value.imageUrl !== "string") {
-    throw new LandingsConfigValidationError("banners.imageUrl must be a string");
+  if (typeof value.html !== "string") {
+    throw new LandingsConfigValidationError("banners.html must be a string");
   }
-  if (typeof value.href !== "string") {
-    throw new LandingsConfigValidationError("banners.href must be a string");
+  if (value.html.trim() === "") {
+    return undefined;
   }
-  return { imageUrl: value.imageUrl, href: value.href };
+  return { html: sanitizeBannerHtml(value.html) };
 };
 
-const parseWidget = (value: unknown, type: WidgetType): WidgetSlot => {
+const parseWidget = (
+  value: unknown,
+  type: WidgetType,
+): WidgetSlot | undefined => {
   if (!isPlainObject(value)) {
-    throw new LandingsConfigValidationError(`widgets.${type} must be an object`);
-  }
-  if (typeof value.scriptSrc !== "string") {
     throw new LandingsConfigValidationError(
-      `widgets.${type}.scriptSrc must be a string`,
+      `widgets.${type} must be an object`,
     );
   }
-  const containerId = readOptionalString(
-    value.containerId,
-    `widgets.${type}.containerId`,
-  );
-  let options: Record<string, unknown> | undefined;
-  if (value.options !== undefined) {
-    if (!isPlainObject(value.options)) {
+  if (typeof value.html !== "string") {
+    throw new LandingsConfigValidationError(
+      `widgets.${type}.html must be a string`,
+    );
+  }
+  if (value.html.trim() === "") {
+    return undefined;
+  }
+  try {
+    return { html: sanitizeWidgetHtml(value.html) };
+  } catch (error) {
+    if (error instanceof LandingsConfigValidationError) {
       throw new LandingsConfigValidationError(
-        `widgets.${type}.options must be an object`,
+        `widgets.${type}: ${error.message.replace(/^widgets\.html:\s*/, "")}`,
       );
     }
-    options = value.options;
+    throw error;
   }
-
-  const slot: WidgetSlot = { scriptSrc: value.scriptSrc };
-  if (containerId !== undefined) {
-    slot.containerId = containerId;
-  }
-  if (options !== undefined) {
-    slot.options = options;
-  }
-  return slot;
 };
 
 const parseWidgets = (
@@ -115,7 +99,10 @@ const parseWidgets = (
     if (value[type] === undefined) {
       continue;
     }
-    widgets[type] = parseWidget(value[type], type);
+    const slot = parseWidget(value[type], type);
+    if (slot !== undefined) {
+      widgets[type] = slot;
+    }
   }
   return Object.keys(widgets).length > 0 ? widgets : undefined;
 };

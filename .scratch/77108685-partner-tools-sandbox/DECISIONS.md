@@ -47,3 +47,15 @@
 - **Decision:** client feature `features/config-editor` (`ConfigEditor`); тонкий `app/config/page.tsx`. Поля по слотам; `options` виджета — textarea JSON; Save/`importConfigJson` через `window.localStorage`. «Вставить JSON» применяет textarea, clipboard — только если textarea пуст; при ошибке валидации storage не трогаем (atomic import в entity). Гидрация storage: `useSyncExternalStore` (client flag) + seed state при рендере (не sync setState в effect — eslint `set-state-in-effect`). Нейтральные class tokens полей/кнопок — `shared/ui/form-controls`.
 - **Why:** спека — отдельные поля + client + localStorage; FSD уже зафиксировал Config UI в `features`; shared для domain-free стилей.
 - **Rejected:** одна свалка HTML/JSON вместо полей; server component с storage; clipboard поверх непустого textarea.
+
+## 2026-12-16 — Banner slot = sanitized HTML snippet
+
+- **Decision:** `banners: { html: string }` — одно поле со сниппетом кабинета (`<a href>…<img src>…</a>`). Перед save/import: `sanitize-html` (только `a`/`img`, http(s)) + разбор `htmlparser2` → ровно один `<a>` с одним `<img>` → канонический HTML. `parseBannerHtml` отдаёт `{ href, imageUrl, alt }` для Embed без `dangerouslySetInnerHTML`.
+- **Why:** QA копирует HTML из кабинета целиком; защита от script/on*/javascript:.
+- **Rejected:** раздельные `imageUrl`+`href` (неудобно vs кабинет); сырой HTML без санитизации; произвольные теги.
+
+## 2026-12-16 — Widget slot = sanitized HTML snippet
+
+- **Decision:** `widgets.<type>: { html: string }` — сниппет кабинета (`div` + внешний `script` с `src` http(s), опционально `data-che-options` / `data-che-colors` / `id`). Парсер `htmlparser2` без исполнения: запрет inline body, чужих тегов/атрибутов → канонический HTML. `parseWidgetHtml` → `{ scriptSrc, containerId?, options?, colors? }` для Embed через `createElement` (без `dangerouslySetInnerHTML`).
+- **Why:** как баннер — QA вставляет код из кабинета; защита от inline JS / on* / javascript:.
+- **Rejected:** раздельные scriptSrc/containerId/options; сырой HTML в DOM.
