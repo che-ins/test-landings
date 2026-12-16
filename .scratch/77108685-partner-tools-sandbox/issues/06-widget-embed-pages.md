@@ -4,10 +4,10 @@
 
 **Blocked by:** 02 (LandingsConfig + acceptance tests), 03 (Config page), 05 (Links and Banners embed pages)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Все пять маршрутов виджетов существуют и читают свой слот из LandingsConfig
-- [ ] `parseWidgetHtml(slot.html)` → script создаётся в эффекте с `src`/data-атрибутами; cleanup при unmount
-- [ ] containerId / data-che-options / data-che-colors из санитизированного сниппета
-- [ ] Пустой слот → redirect на Config через общий хелпер из 05
-- [ ] Нет `dangerouslySetInnerHTML`
+- [x] Все пять маршрутов виджетов существуют и читают свой слот из LandingsConfig
+- [x] `parseWidgetHtml(slot.html)` → script создаётся в эффекте с `src`/data-атрибутами; cleanup при unmount
+- [x] containerId / data-che-options / data-che-colors из санитизированного сниппета
+- [x] Пустой слот → redirect на Config через общий хелпер из 05
+- [x] Нет `dangerouslySetInnerHTML`

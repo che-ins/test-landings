@@ -77,3 +77,9 @@
 - **Decision:** client feature `features/embed`: hook `useConfiguredSlot(slotId)` (load + `isSlotConfigured` → `router.replace('/config')`); `LinksEmbed` / `BannersEmbed`; тонкие `app/links` и `app/banners`. Баннер: `parseBannerHtml` → JSX `<a><img>`; parse fail → тот же redirect. Hook экспортирован для widget-страниц (тикет 06).
 - **Why:** спека — пустой слот → Config; один хелпер на все Embed; без `dangerouslySetInnerHTML`.
 - **Rejected:** дублировать redirect в каждой page; server redirect (нет localStorage на static export).
+
+## 2026-12-16 — Widget embed pages
+
+- **Decision:** один client `WidgetsEmbed({ widgetType })` + пять тонких `app/widgets/<type>/page.tsx`. Mount в effect: при `containerId` — пустой `div#id` + sibling `script`; без id — `div` с `script` внутри (как `sanitizeWidgetHtml`). Атрибуты script через `createElement` (`src` / `id` / `data-che-*`); cleanup `host.replaceChildren()`. Пустой/битый слот → Config через `useConfiguredSlot` + parse fail. Без `dangerouslySetInnerHTML`; без dynamic route (static export + явные пути спеки).
+- **Why:** спека US4–5 / 13–14; DOM remount совпадает с каноническим сниппетом; переиспользует хелпер из 05.
+- **Rejected:** `dangerouslySetInnerHTML`; React-only контейнер + sibling script всегда; dynamic `[type]`; дублировать mount в пяти page.
