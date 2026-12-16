@@ -41,3 +41,9 @@
 - **Decision:** `load`/`save`/`import` принимают `StorageLike` (getItem/setItem/removeItem); ключ `test-landings:config`; битый JSON при load → `{}` (как пустой); import валидирует целиком через `parseConfigJson` до записи.
 - **Why:** инъекция storage = testable seam без jsdom; atomic import закрывает case «не затирать storage молча».
 - **Rejected:** прямое чтение `localStorage` в модуле без DI — хуже тестируется; частичный merge при битом import.
+
+## 2026-12-16 — Config page UI
+
+- **Decision:** client feature `features/config-editor` (`ConfigEditor`); тонкий `app/config/page.tsx`. Поля по слотам; `options` виджета — textarea JSON; Save/`importConfigJson` через `window.localStorage`. «Вставить JSON» применяет textarea, clipboard — только если textarea пуст; при ошибке валидации storage не трогаем (atomic import в entity). Гидрация storage: `useSyncExternalStore` (client flag) + seed state при рендере (не sync setState в effect — eslint `set-state-in-effect`). Нейтральные class tokens полей/кнопок — `shared/ui/form-controls`.
+- **Why:** спека — отдельные поля + client + localStorage; FSD уже зафиксировал Config UI в `features`; shared для domain-free стилей.
+- **Rejected:** одна свалка HTML/JSON вместо полей; server component с storage; clipboard поверх непустого textarea.

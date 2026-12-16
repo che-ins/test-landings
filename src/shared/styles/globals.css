@@ -9,6 +9,7 @@
   --accent: #0f6e56;
   --accent-hover: #0b5744;
   --focus-ring: #1d8f72;
+  --danger: #b42318;
 }
 
 @theme inline {
@@ -20,6 +21,7 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-focus-ring: var(--focus-ring);
+  --color-danger: var(--danger);
   --font-sans: var(--font-source-sans);
   --font-mono: var(--font-source-code);
 }
