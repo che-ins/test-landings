@@ -108,3 +108,9 @@
 - **Decision:** `ConfigEditor` на `/`; `/config` и `features/hub` удалены без редиректов. AppShell — только title → `/`, без nav Config/Хаб. Список cards: select типа, поля Slot, `+` / удаление; blur полей и смена type / add / remove → `saveConfig` от снимка last-saved + затронутая card (черновики других cards не затирают storage при ошибке). Ссылка Embed только по `isCardConfigured` на last-saved. Ошибка → inline `role="alert"`, Toast/JSON UI убраны.
 - **Why:** спека US + тикет 03; partial draft merge сохраняет «не потерять последний успешный save».
 - **Rejected:** Save-кнопка; toast для ошибок; показывать Embed по draft до blur; оставить `/config` с redirect.
+
+## 2026-12-17 — Unified Embed by cardId (ticket 04)
+
+- **Decision:** Одна client feature `EmbedByCard` на `/embed` (query `id`); `useConfiguredCard` → load + `getCard` + `isCardConfigured`, иначе `replace("/")`. Рендер: link → JSX `<a>`; banner → `parseBannerHtml` → `<a><img>`; widget → `parseWidgetHtml` + `createElement` mount/cleanup. Chrome «← Config» → `/`. `Suspense` вокруг `useSearchParams`. Маршруты `/links`, `/banners`, `/widgets/*` и stubs `LinksEmbed`/`BannersEmbed`/`WidgetsEmbed`/`useConfiguredSlot` удалены без редиректов.
+- **Why:** спека US16–20 / тикет 04; static export не даёт произвольный path-id → query; без `dangerouslySetInnerHTML`.
+- **Rejected:** оставить fixed Embed routes с redirect; dynamic `/embed/[id]`; RTL Embed (acceptance bar — только LandingsConfig).
