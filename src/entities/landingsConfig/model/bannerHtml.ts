@@ -32,14 +32,16 @@ export const parseBannerHtml = (raw: string): BannerParts => {
   const trimmed = raw.trim();
 
   if (trimmed === "") {
-    throw new LandingsConfigValidationError("banners.html must not be empty");
+    throw new LandingsConfigValidationError(
+      "Вставьте HTML баннера из кабинета",
+    );
   }
 
   const cleaned = sanitizeHtml(trimmed, BANNER_SANITIZE).trim();
 
   if (cleaned === "") {
     throw new LandingsConfigValidationError(
-      "banners.html: no safe <a>/<img> left after sanitize",
+      "После очистки не осталось безопасных тегов <a> и <img>",
     );
   }
 
@@ -51,7 +53,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   if (anchors.length !== 1) {
     throw new LandingsConfigValidationError(
-      "banners.html: expected exactly one <a>",
+      "В сниппете баннера должен быть ровно один тег <a>",
     );
   }
 
@@ -60,7 +62,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   if (!isHttpUrl(href)) {
     throw new LandingsConfigValidationError(
-      "banners.html: <a href> must be http(s) URL",
+      "В <a href> нужна ссылка вида https://…",
     );
   }
 
@@ -71,7 +73,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   if (images.length !== 1) {
     throw new LandingsConfigValidationError(
-      "banners.html: expected exactly one <img> inside <a>",
+      "Внутри <a> должен быть ровно один тег <img>",
     );
   }
 
@@ -80,7 +82,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   if (!isHttpUrl(imageUrl)) {
     throw new LandingsConfigValidationError(
-      "banners.html: <img src> must be http(s) URL",
+      "В <img src> нужен адрес картинки вида https://…",
     );
   }
 

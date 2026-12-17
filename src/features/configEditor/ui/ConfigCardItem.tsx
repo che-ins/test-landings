@@ -147,12 +147,7 @@ export function ConfigCardItem({
         ) : null}
 
         {configured ? (
-          <Anchor
-            component={Link}
-            href={pathForEmbedCard(card.id)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Anchor component={Link} href={pathForEmbedCard(card.id)}>
             Открыть страницу проверки
           </Anchor>
         ) : null}

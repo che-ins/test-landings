@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getCard,
+  isCardConfigured,
   LandingsConfigValidationError,
   loadConfig,
   sanitizeBannerHtml,
@@ -11,7 +12,11 @@ import {
   updateCard,
 } from "@/entities/landingsConfig";
 
-import { createMemoryStorage, SAFE_BANNER_HTML } from "./helpers";
+import {
+  createMemoryStorage,
+  SAFE_BANNER_HTML,
+  SAFE_WIDGET_HTML,
+} from "./helpers";
 
 describe("LandingsConfig sanitize / validation", () => {
   it("failed validation / sanitize on save → storage unchanged", () => {
@@ -55,10 +60,41 @@ describe("LandingsConfig sanitize / validation", () => {
       ),
     ).toThrow(LandingsConfigValidationError);
 
+    expect(() =>
+      saveConfig(
+        {
+          cards: [{ id: cardId, type: "link", url: SAFE_WIDGET_HTML }],
+        },
+        storage,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
+    expect(() =>
+      saveConfig(
+        {
+          cards: [{ id: cardId, type: "link", url: "javascript:alert(1)" }],
+        },
+        storage,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
     expect(storage.getItem(STORAGE_KEY)).toBe(before);
     expect(getCard(loadConfig(storage), cardId)?.url).toBe(
       "https://funk.example/keep",
     );
+  });
+
+  it("link with non-http(s) url is not configured", () => {
+    expect(
+      isCardConfigured({ id: "1", type: "link", url: SAFE_WIDGET_HTML }),
+    ).toBe(false);
+    expect(
+      isCardConfigured({
+        id: "1",
+        type: "link",
+        url: "https://funk.example/ok",
+      }),
+    ).toBe(true);
   });
 
   it("banner / widget sanitize helpers reject unsafe HTML", () => {

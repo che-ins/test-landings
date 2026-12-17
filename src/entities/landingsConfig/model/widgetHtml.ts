@@ -44,11 +44,15 @@ const parseJsonObjectAttr = (
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new LandingsConfigValidationError(`${field} must be valid JSON`);
+    throw new LandingsConfigValidationError(
+      `Атрибут ${field} должен быть валидным JSON`,
+    );
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new LandingsConfigValidationError(`${field} must be a JSON object`);
+    throw new LandingsConfigValidationError(
+      `Атрибут ${field} должен быть JSON-объектом`,
+    );
   }
 
   return parsed as Record<string, unknown>;
@@ -62,7 +66,7 @@ const assertOnlyAllowedAttrs = (
   for (const name of Object.keys(element.attribs)) {
     if (!allowed.has(name)) {
       throw new LandingsConfigValidationError(
-        `widgets.html: disallowed attribute ${label}[${name}]`,
+        `Недопустимый атрибут у <${label}>: ${name}`,
       );
     }
   }
@@ -73,7 +77,7 @@ const parseScript = (script: Element): Omit<WidgetParts, "containerId"> => {
 
   if (hasInlineContent(script)) {
     throw new LandingsConfigValidationError(
-      "widgets.html: inline <script> body is not allowed",
+      "В <script> нельзя вставлять inline-код — только src",
     );
   }
 
@@ -81,7 +85,7 @@ const parseScript = (script: Element): Omit<WidgetParts, "containerId"> => {
 
   if (!isHttpUrl(scriptSrc)) {
     throw new LandingsConfigValidationError(
-      "widgets.html: script src must be http(s) URL",
+      "У <script src> нужен адрес вида https://…",
     );
   }
 
@@ -93,7 +97,7 @@ const parseScript = (script: Element): Omit<WidgetParts, "containerId"> => {
     !isSafeDomId(scriptIdRaw)
   ) {
     throw new LandingsConfigValidationError(
-      "widgets.html: script id has invalid characters",
+      "У <script id> недопустимые символы",
     );
   }
 
@@ -133,7 +137,7 @@ const parseContainerDiv = (div: Element): string | undefined => {
 
   if (!isSafeDomId(id)) {
     throw new LandingsConfigValidationError(
-      "widgets.html: div id has invalid characters",
+      "У контейнера <div id> недопустимые символы",
     );
   }
 
@@ -154,7 +158,7 @@ const parseSingleRootLayout = (root: Element): WidgetLayout => {
 
   if (kids.length !== 1 || kids[0]!.name !== "script") {
     throw new LandingsConfigValidationError(
-      "widgets.html: wrapping <div> must contain exactly one <script>",
+      "Оборачивающий <div> должен содержать ровно один <script>",
     );
   }
 
@@ -167,13 +171,13 @@ const parseSiblingLayout = (roots: Element[]): WidgetLayout => {
 
   if (!div || !scriptNode) {
     throw new LandingsConfigValidationError(
-      "widgets.html: expected one <div> and one <script>",
+      "Ожидаются один <div> и один <script>",
     );
   }
 
   if (elementChildren(div.children).length > 0) {
     throw new LandingsConfigValidationError(
-      "widgets.html: container <div> must be empty when script is a sibling",
+      "Контейнер <div> рядом со <script> должен быть пустым",
     );
   }
 
@@ -181,7 +185,7 @@ const parseSiblingLayout = (roots: Element[]): WidgetLayout => {
 
   if (containerId === undefined) {
     throw new LandingsConfigValidationError(
-      "widgets.html: sibling container <div> must have id",
+      "У контейнера <div> рядом со <script> должен быть id",
     );
   }
 
@@ -198,7 +202,7 @@ const parseWidgetLayout = (roots: Element[]): WidgetLayout => {
   }
 
   throw new LandingsConfigValidationError(
-    "widgets.html: expected cabinet snippet with one <script>",
+    "Вставьте сниппет виджета из кабинета с одним <script>",
   );
 };
 
@@ -207,7 +211,9 @@ export const parseWidgetHtml = (raw: string): WidgetParts => {
   const trimmed = raw.trim();
 
   if (trimmed === "") {
-    throw new LandingsConfigValidationError("widgets.html must not be empty");
+    throw new LandingsConfigValidationError(
+      "Вставьте HTML виджета из кабинета",
+    );
   }
 
   const document = parseDocument(trimmed);
@@ -215,7 +221,7 @@ export const parseWidgetHtml = (raw: string): WidgetParts => {
 
   if (roots.some((node) => node.name !== "div" && node.name !== "script")) {
     throw new LandingsConfigValidationError(
-      "widgets.html: only <div> and <script> are allowed",
+      "В сниппете виджета допустимы только <div> и <script>",
     );
   }
 

@@ -1,5 +1,6 @@
 import { sanitizeBannerHtml } from "./bannerHtml";
 import { LandingsConfigValidationError } from "./errors";
+import { isHttpUrl } from "./htmlUtils";
 import { CARD_TYPES } from "./types";
 import type { CardType, ConfigCard, LandingsConfigData } from "./types";
 import { sanitizeWidgetHtml } from "./widgetHtml";
@@ -20,7 +21,7 @@ const requireStringField = (
 ): string => {
   if (typeof value !== "string") {
     throw new LandingsConfigValidationError(
-      `cards[${index}].${field} must be a string`,
+      `Поле «${field}» в карточке ${index + 1} должно быть строкой`,
     );
   }
 
@@ -30,13 +31,13 @@ const requireStringField = (
 const parseCard = (value: unknown, index: number): ConfigCard => {
   if (!isPlainObject(value)) {
     throw new LandingsConfigValidationError(
-      `cards[${index}] must be an object`,
+      `Карточка ${index + 1} должна быть объектом`,
     );
   }
 
   if (typeof value.id !== "string" || value.id.trim() === "") {
     throw new LandingsConfigValidationError(
-      `cards[${index}].id must be a non-empty string`,
+      `У карточки ${index + 1} должен быть непустой id`,
     );
   }
 
@@ -45,7 +46,7 @@ const parseCard = (value: unknown, index: number): ConfigCard => {
   if (value.type !== undefined) {
     if (!isCardType(value.type)) {
       throw new LandingsConfigValidationError(
-        `cards[${index}].type must be link | banner | widget`,
+        `Тип карточки ${index + 1}: выберите ссылку, баннер или виджет`,
       );
     }
 
@@ -74,25 +75,29 @@ export const parseConfigJson = (json: string): LandingsConfigData => {
   try {
     raw = JSON.parse(json);
   } catch {
-    throw new LandingsConfigValidationError("invalid JSON");
+    throw new LandingsConfigValidationError("Некорректный JSON конфига");
   }
 
   if (!isPlainObject(raw)) {
-    throw new LandingsConfigValidationError("config must be an object");
+    throw new LandingsConfigValidationError("Конфиг должен быть объектом");
   }
 
   if (!Array.isArray(raw.cards)) {
-    throw new LandingsConfigValidationError("cards must be an array");
+    throw new LandingsConfigValidationError(
+      "В конфиге должен быть массив карточек",
+    );
   }
 
   for (const key of Object.keys(raw)) {
     if (key !== "cards") {
-      throw new LandingsConfigValidationError(`unknown config key: ${key}`);
+      throw new LandingsConfigValidationError(
+        `Неизвестное поле конфига: ${key}`,
+      );
     }
   }
 
   const cards = raw.cards.map((item, index) =>
-    normalizeCard(parseCard(item, index), index),
+    normalizeCard(parseCard(item, index)),
   );
 
   return { cards };
@@ -100,7 +105,13 @@ export const parseConfigJson = (json: string): LandingsConfigData => {
 
 const normalizeLinkPayload = (card: ConfigCard, next: ConfigCard): void => {
   if (card.url !== undefined && card.url.trim() !== "") {
-    next.url = card.url.trim();
+    const url = card.url.trim();
+
+    if (!isHttpUrl(url)) {
+      throw new LandingsConfigValidationError("Укажите ссылку вида https://…");
+    }
+
+    next.url = url;
   }
 
   if (card.label !== undefined && card.label.trim() !== "") {
@@ -108,23 +119,12 @@ const normalizeLinkPayload = (card: ConfigCard, next: ConfigCard): void => {
   }
 };
 
-const normalizeHtmlPayload = (card: ConfigCard, index: number): string => {
-  try {
-    return card.type === "banner"
-      ? sanitizeBannerHtml(card.html!)
-      : sanitizeWidgetHtml(card.html!);
-  } catch (error) {
-    if (error instanceof LandingsConfigValidationError) {
-      throw new LandingsConfigValidationError(
-        `cards[${index}]: ${error.message}`,
-      );
-    }
+const normalizeHtmlPayload = (card: ConfigCard): string =>
+  card.type === "banner"
+    ? sanitizeBannerHtml(card.html!)
+    : sanitizeWidgetHtml(card.html!);
 
-    throw error;
-  }
-};
-
-const normalizeCard = (card: ConfigCard, index: number): ConfigCard => {
+const normalizeCard = (card: ConfigCard): ConfigCard => {
   const next: ConfigCard = { id: card.id };
 
   if (card.type === undefined) {
@@ -140,7 +140,7 @@ const normalizeCard = (card: ConfigCard, index: number): ConfigCard => {
   }
 
   if (card.html !== undefined && card.html.trim() !== "") {
-    next.html = normalizeHtmlPayload(card, index);
+    next.html = normalizeHtmlPayload(card);
   }
 
   return next;

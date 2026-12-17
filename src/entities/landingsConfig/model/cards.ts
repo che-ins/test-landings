@@ -1,3 +1,4 @@
+import { isHttpUrl } from "./htmlUtils";
 import type { CardType, ConfigCard, LandingsConfigData } from "./types";
 
 const hasNonEmptyString = (value: string | undefined): boolean =>
@@ -9,7 +10,7 @@ export const createEmptyCard = (): ConfigCard => ({ id: createCardId() });
 
 export const isCardConfigured = (card: ConfigCard): boolean => {
   if (card.type === "link") {
-    return hasNonEmptyString(card.url);
+    return typeof card.url === "string" && isHttpUrl(card.url.trim());
   }
 
   if (card.type === "banner" || card.type === "widget") {
