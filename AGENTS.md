@@ -1,3 +1,32 @@
+# test-landings
+
+Leaf: песочница партнёрских инструментов на GitHub Pages. Канон агента Metarepo — корневой `AGENTS.md`; здесь только leaf-указатели. Не создавать `CLAUDE.md` (отключает `AGENTS.md` в Claude Code).
+
+## Product
+
+- **Config** `/` — карточки (link / banner / widget), save on blur, `localStorage` ключ `test-landings:config:v2` (без миграции v1).
+- **Embed** `/embed?id=<cardId>` — одна страница на карточку; missing/not configured → `replace("/")`.
+- Next: `output: 'export'`, `basePath: '/test-landings'`. Деплой: Actions → Pages на push в `main`.
+- Без хаба, `/config`, fixed `/links` `/banners` `/widgets/*`, JSON import/export UI, `dangerouslySetInnerHTML`.
+
+## Domain
+
+Термины Sandbox / Config / Config card / Slot / Embed page — [`GLOSSARY.md`](GLOSSARY.md). UI-копирайт — обычный язык («Настройка», «страница проверки»), не жаргон спеки.
+
+## Layout
+
+FSD под `src/`: `app → widgets → features → entities → shared`. Alias `@/*`. Пути/модули camelCase; UI-компоненты PascalCase. Тесты — `tests/` зеркалом `src/` (`tests/**/*.test.ts`).
+
+## Quality
+
+- Acceptance bar: только публичный API **LandingsConfig** (Vitest). Embed RTL не требуется.
+- Gate leaf: `npm run check` / `check:commit` = `tsc` + eslint `src tests` + `vitest run`.
+- ESLint: React/hooks/a11y + FSD `boundaries` / `import/order` + complexity/sonarjs (как casco). Не отключать правило, чтобы «протолкнуть» изменение.
+
+## Scratch
+
+Фича 77108685: `.scratch/77108685-partner-tools-sandbox/` (spec, DECISIONS, issues). Журнал решений — `DECISIONS.md` в scratch.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# test-landings
 
-## Getting Started
+Песочница на GitHub Pages для проверки кросс-доменного встраивания партнёрских ссылок, баннеров и виджетов.
 
-First, run the development server:
+Сайт: [https://che-ins.github.io/test-landings/](https://che-ins.github.io/test-landings/)
+
+## Как пользоваться
+
+1. Откройте **Config** (`/`) — список карточек в браузере (`localStorage`).
+2. Добавьте карточку (`+`), выберите тип (ссылка / баннер / виджет) и заполните поля. Сохранение — при уходе с поля (blur).
+3. Когда карточка настроена, нажмите **«Открыть страницу проверки»** — откроется **Embed** `/embed?id=<cardId>` в новой вкладке.
+4. На Embed инструмент встроен как у партнёра: клик/сабмит уводят на фанк; конфиг правится обратно с «← Настройка».
+
+Несколько карточек одного типа допустимы. Отдельного хаба и JSON import/export нет.
+
+## Локально
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сборка под Pages (`basePath: /test-landings`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Проверки перед коммитом: `npm run check` (lint + Vitest).
 
-## Learn More
+## Деплой на GitHub Pages
 
-To learn more about Next.js, take a look at the following resources:
+Цель: push в `main` → GitHub Actions собирает static export (`npm ci` → `npm run build`) и публикует artifact на Pages (официальные `actions/upload-pages-artifact` / `deploy-pages`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Пока workflow в `.github/workflows/` ещё не заведён — после появления файла и настройки Source ниже деплой идёт сам.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Включение Pages (человек)
 
-## Deploy on Vercel
+Агенту может не хватить прав — один раз вручную в настройках репозитория:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
+2. Убедиться, что Actions разрешены для репозитория.
+3. После merge в `main` дождаться зелёного workflow; сайт: `https://che-ins.github.io/test-landings/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Кастомный домен в корне (без `basePath`) — out of scope.
+
+## Термины
+
+Доменные имена (Sandbox, Config, Config card, Slot, Embed page) — в [`GLOSSARY.md`](GLOSSARY.md). В UI — обычный язык («Настройка», «страница проверки»).
