@@ -20,6 +20,9 @@
 # production
 /build
 
+# agent scratch (local only)
+.scratch/
+
 # misc
 .DS_Store
 *.pem
