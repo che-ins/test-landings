@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  ActionIcon,
   Alert,
   Anchor,
-  Button,
   Group,
   Paper,
   Select,
@@ -22,6 +22,29 @@ import {
   LINKS_URL_PLACEHOLDER,
   WIDGET_HTML_PLACEHOLDER,
 } from "../model/placeholders";
+
+function TrashIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M19 6l-1 14H6L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
+  );
+}
 
 type TypeOption = { value: string; label: string };
 
@@ -53,11 +76,15 @@ export function ConfigCardItem({
       <Stack gap="md">
         <Group justify="space-between" align="center" wrap="wrap">
           <Title order={2} size="h4">
-            Карточка {index + 1}
+            Инструмент {index + 1}
           </Title>
-          <Button variant="default" onClick={() => onRemove(card.id)}>
-            Удалить
-          </Button>
+          <ActionIcon
+            variant="default"
+            onClick={() => onRemove(card.id)}
+            aria-label="Удалить"
+          >
+            <TrashIcon />
+          </ActionIcon>
         </Group>
 
         <Select

@@ -21,7 +21,7 @@ const requireStringField = (
 ): string => {
   if (typeof value !== "string") {
     throw new LandingsConfigValidationError(
-      `Поле «${field}» в карточке ${index + 1} должно быть строкой`,
+      `Поле «${field}» в инструменте ${index + 1} должно быть строкой`,
     );
   }
 
@@ -31,13 +31,13 @@ const requireStringField = (
 const parseCard = (value: unknown, index: number): ConfigCard => {
   if (!isPlainObject(value)) {
     throw new LandingsConfigValidationError(
-      `Карточка ${index + 1} должна быть объектом`,
+      `Инструмент ${index + 1} должен быть объектом`,
     );
   }
 
   if (typeof value.id !== "string" || value.id.trim() === "") {
     throw new LandingsConfigValidationError(
-      `У карточки ${index + 1} должен быть непустой id`,
+      `У инструмента ${index + 1} должен быть непустой id`,
     );
   }
 
@@ -46,7 +46,7 @@ const parseCard = (value: unknown, index: number): ConfigCard => {
   if (value.type !== undefined) {
     if (!isCardType(value.type)) {
       throw new LandingsConfigValidationError(
-        `Тип карточки ${index + 1}: выберите ссылку, баннер или виджет`,
+        `Тип инструмента ${index + 1}: выберите ссылку, баннер или виджет`,
       );
     }
 
@@ -84,7 +84,7 @@ export const parseConfigJson = (json: string): LandingsConfigData => {
 
   if (!Array.isArray(raw.cards)) {
     throw new LandingsConfigValidationError(
-      "В конфиге должен быть массив карточек",
+      "В конфиге должен быть массив инструментов",
     );
   }
 

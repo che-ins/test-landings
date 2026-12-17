@@ -4,14 +4,14 @@ Leaf: песочница партнёрских инструментов на Gi
 
 ## Product
 
-- **Config** `/` — карточки (link / banner / widget), save on blur, `localStorage` ключ `test-landings:config:v2` (без миграции v1).
-- **Embed** `/embed?id=<cardId>` — одна страница на карточку; missing/not configured → `replace("/")`.
+- **Config** `/` — инструменты (link / banner / widget), save on blur, `localStorage` ключ `test-landings:config:v2` (без миграции v1).
+- **Embed** `/embed?id=<cardId>` — одна страница на инструмент; missing/not configured → `replace("/")`.
 - Next: `output: 'export'`, `basePath: '/test-landings'`. Деплой: Actions → Pages на push в `main`.
 - Без хаба, `/config`, fixed `/links` `/banners` `/widgets/*`, JSON import/export UI, `dangerouslySetInnerHTML`.
 
 ## Domain
 
-Термины Sandbox / Config / Config card / Slot / Embed page — [`GLOSSARY.md`](GLOSSARY.md). UI-копирайт — обычный язык («Настройка», «страница проверки»), не жаргон спеки.
+Термины Sandbox / Config / Config card / Slot / Embed page — [`GLOSSARY.md`](GLOSSARY.md). UI-копирайт — обычный язык («Настройка», «инструмент», «страница проверки»), не жаргон спеки.
 
 ## Layout
 
