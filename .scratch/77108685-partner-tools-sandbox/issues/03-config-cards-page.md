@@ -4,11 +4,11 @@
 
 **Blocked by:** 02 (LandingsConfig cards model + acceptance)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `/` — Config editor (client): список cards, `+` append, удаление с карточки, select типа, поля payload
-- [ ] Blur → sanitize (если нужно) + save всего конфига через LandingsConfig; отдельной кнопки Save нет
-- [ ] Ссылка на Embed только если `isCardConfigured`; до configured ссылки нет
-- [ ] Ошибка валидации/sanitize → inline error, storage не писать
-- [ ] Смена type сбрасывает payload при том же id; при первом заходе — одна пустая card (seed entity)
-- [ ] AppShell «Sandbox» ведёт на `/`; маршруты `/config`, хаб-список слотов удалены без редиректов; JSON copy/paste UI нет
+- [x] `/` — Config editor (client): список cards, `+` append, удаление с карточки, select типа, поля payload
+- [x] Blur → sanitize (если нужно) + save всего конфига через LandingsConfig; отдельной кнопки Save нет
+- [x] Ссылка на Embed только если `isCardConfigured`; до configured ссылки нет
+- [x] Ошибка валидации/sanitize → inline error, storage не писать
+- [x] Смена type сбрасывает payload при том же id; при первом заходе — одна пустая card (seed entity)
+- [x] AppShell «Sandbox» ведёт на `/`; маршруты `/config`, хаб-список слотов удалены без редиректов; JSON copy/paste UI нет

@@ -1,5 +1,5 @@
-import { Hub } from "@/features/hub";
+import { ConfigEditor } from "@/features/configEditor";
 
-export default function HubPage() {
-  return <Hub />;
+export default function ConfigPage() {
+  return <ConfigEditor />;
 }

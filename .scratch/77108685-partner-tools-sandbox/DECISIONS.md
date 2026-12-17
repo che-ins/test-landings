@@ -102,3 +102,9 @@
 - **Decision:** Публичный seam — `loadConfig` (seed+write), `saveConfig` (normalize via parse+sanitize, throw до write), `isCardConfigured` / `getCard` / `addCard` / `removeCard` / `updateCard`, `pathForEmbedCard(cardId)` → `/embed?id=…`. `ConfigCard`: `{ id, type?, url?, label?, html? }`. Id — `crypto.randomUUID()`. Смена `type` в `updateCard` сбрасывает старый payload; поля из того же patch для нового type применяются. Из публичного API убраны fixed slots, `export`/`import` JSON, `parseConfigJson`. Старые Hub/ConfigEditor/Embed — временные stubs до тикетов 03/04 (tsc зелёный).
 - **Why:** Testing Decisions — один acceptance bar на cards API; без миграции и без JSON UI.
 - **Rejected:** сохранить v1 API/алиасы; DI генератора id в load (достаточно uuid + стабильность reload); discriminated union ConfigCard — плоский shape проще для storage/update.
+
+## 2026-12-17 — Config cards page (ticket 03)
+
+- **Decision:** `ConfigEditor` на `/`; `/config` и `features/hub` удалены без редиректов. AppShell — только title → `/`, без nav Config/Хаб. Список cards: select типа, поля Slot, `+` / удаление; blur полей и смена type / add / remove → `saveConfig` от снимка last-saved + затронутая card (черновики других cards не затирают storage при ошибке). Ссылка Embed только по `isCardConfigured` на last-saved. Ошибка → inline `role="alert"`, Toast/JSON UI убраны.
+- **Why:** спека US + тикет 03; partial draft merge сохраняет «не потерять последний успешный save».
+- **Rejected:** Save-кнопка; toast для ошибок; показывать Embed по draft до blur; оставить `/config` с redirect.
