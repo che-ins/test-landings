@@ -41,6 +41,11 @@ body {
   line-height: 1.5;
 }
 
+a,
+button {
+  cursor: pointer;
+}
+
 a {
   color: var(--accent);
   text-decoration-thickness: 1px;

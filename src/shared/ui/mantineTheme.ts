@@ -20,4 +20,13 @@ export const mantineTheme = createTheme({
       "#053328",
     ],
   },
+  components: {
+    Anchor: {
+      defaultProps: { underline: "hover" },
+      styles: { root: { cursor: "pointer" } },
+    },
+    Button: {
+      styles: { root: { cursor: "pointer" } },
+    },
+  },
 });
