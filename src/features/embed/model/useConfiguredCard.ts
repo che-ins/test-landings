@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+
 import {
   getCard,
   isCardConfigured,
@@ -10,6 +11,7 @@ import {
 } from "@/entities/landingsConfig";
 
 const subscribeNoop = () => () => {};
+
 const getClientTrue = () => true;
 const getServerFalse = () => false;
 
@@ -36,6 +38,7 @@ export const useConfiguredCard = (cardId: string | null): ConfigCard | null => {
     } else {
       const config = loadConfig(window.localStorage);
       const card = getCard(config, cardId);
+
       if (card === undefined || !isCardConfigured(card)) {
         setState({ status: "redirect" });
       } else {
@@ -53,5 +56,6 @@ export const useConfiguredCard = (cardId: string | null): ConfigCard | null => {
   if (state.status !== "ready") {
     return null;
   }
+
   return state.card;
 };

@@ -4,8 +4,10 @@ import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import type { Metadata } from "next";
 import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
-import { MantineProvider } from "@/shared/ui/MantineProvider";
+
 import { AppShell } from "@/widgets/appShell";
+
+import { MantineProvider } from "@/shared/ui/MantineProvider";
 import "@/shared/styles/globals.css";
 
 const sourceSans = Source_Sans_3({

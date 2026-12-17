@@ -10,7 +10,22 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isCardType = (value: unknown): value is CardType =>
-  typeof value === "string" && (CARD_TYPES as readonly string[]).includes(value);
+  typeof value === "string" &&
+  (CARD_TYPES as readonly string[]).includes(value);
+
+const requireStringField = (
+  value: unknown,
+  field: string,
+  index: number,
+): string => {
+  if (typeof value !== "string") {
+    throw new LandingsConfigValidationError(
+      `cards[${index}].${field} must be a string`,
+    );
+  }
+
+  return value;
+};
 
 const parseCard = (value: unknown, index: number): ConfigCard => {
   if (!isPlainObject(value)) {
@@ -18,6 +33,7 @@ const parseCard = (value: unknown, index: number): ConfigCard => {
       `cards[${index}] must be an object`,
     );
   }
+
   if (typeof value.id !== "string" || value.id.trim() === "") {
     throw new LandingsConfigValidationError(
       `cards[${index}].id must be a non-empty string`,
@@ -32,34 +48,20 @@ const parseCard = (value: unknown, index: number): ConfigCard => {
         `cards[${index}].type must be link | banner | widget`,
       );
     }
+
     card.type = value.type;
   }
 
   if (value.url !== undefined) {
-    if (typeof value.url !== "string") {
-      throw new LandingsConfigValidationError(
-        `cards[${index}].url must be a string`,
-      );
-    }
-    card.url = value.url;
+    card.url = requireStringField(value.url, "url", index);
   }
 
   if (value.label !== undefined) {
-    if (typeof value.label !== "string") {
-      throw new LandingsConfigValidationError(
-        `cards[${index}].label must be a string`,
-      );
-    }
-    card.label = value.label;
+    card.label = requireStringField(value.label, "label", index);
   }
 
   if (value.html !== undefined) {
-    if (typeof value.html !== "string") {
-      throw new LandingsConfigValidationError(
-        `cards[${index}].html must be a string`,
-      );
-    }
-    card.html = value.html;
+    card.html = requireStringField(value.html, "html", index);
   }
 
   return card;
@@ -68,6 +70,7 @@ const parseCard = (value: unknown, index: number): ConfigCard => {
 /** Парсит JSON конфига; санитизирует HTML payload при наличии. */
 export const parseConfigJson = (json: string): LandingsConfigData => {
   let raw: unknown;
+
   try {
     raw = JSON.parse(json);
   } catch {
@@ -95,6 +98,32 @@ export const parseConfigJson = (json: string): LandingsConfigData => {
   return { cards };
 };
 
+const normalizeLinkPayload = (card: ConfigCard, next: ConfigCard): void => {
+  if (card.url !== undefined && card.url.trim() !== "") {
+    next.url = card.url.trim();
+  }
+
+  if (card.label !== undefined && card.label.trim() !== "") {
+    next.label = card.label;
+  }
+};
+
+const normalizeHtmlPayload = (card: ConfigCard, index: number): string => {
+  try {
+    return card.type === "banner"
+      ? sanitizeBannerHtml(card.html!)
+      : sanitizeWidgetHtml(card.html!);
+  } catch (error) {
+    if (error instanceof LandingsConfigValidationError) {
+      throw new LandingsConfigValidationError(
+        `cards[${index}]: ${error.message}`,
+      );
+    }
+
+    throw error;
+  }
+};
+
 const normalizeCard = (card: ConfigCard, index: number): ConfigCard => {
   const next: ConfigCard = { id: card.id };
 
@@ -105,29 +134,13 @@ const normalizeCard = (card: ConfigCard, index: number): ConfigCard => {
   next.type = card.type;
 
   if (card.type === "link") {
-    if (card.url !== undefined && card.url.trim() !== "") {
-      next.url = card.url.trim();
-    }
-    if (card.label !== undefined && card.label.trim() !== "") {
-      next.label = card.label;
-    }
+    normalizeLinkPayload(card, next);
+
     return next;
   }
 
   if (card.html !== undefined && card.html.trim() !== "") {
-    try {
-      next.html =
-        card.type === "banner"
-          ? sanitizeBannerHtml(card.html)
-          : sanitizeWidgetHtml(card.html);
-    } catch (error) {
-      if (error instanceof LandingsConfigValidationError) {
-        throw new LandingsConfigValidationError(
-          `cards[${index}]: ${error.message}`,
-        );
-      }
-      throw error;
-    }
+    next.html = normalizeHtmlPayload(card, index);
   }
 
   return next;

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
 import {
   parseWidgetHtml,
   type ConfigCard,
@@ -24,6 +25,7 @@ export function WidgetEmbed({ card }: WidgetEmbedProps) {
 
   if (parsed.status === "pending") {
     const html = card.html;
+
     if (html === undefined) {
       setParsed({ status: "invalid" });
     } else {
@@ -51,12 +53,15 @@ export function WidgetEmbed({ card }: WidgetEmbedProps) {
 
     const script = document.createElement("script");
     script.src = scriptSrc;
+
     if (scriptId !== undefined) {
       script.id = scriptId;
     }
+
     if (options !== undefined) {
       script.setAttribute("data-che-options", JSON.stringify(options));
     }
+
     if (colors !== undefined) {
       script.setAttribute("data-che-colors", JSON.stringify(colors));
     }

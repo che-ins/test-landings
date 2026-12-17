@@ -20,23 +20,29 @@ const writeConfig = (
  */
 export const loadConfig = (storage: StorageLike): LandingsConfigData => {
   const raw = storage.getItem(STORAGE_KEY);
+
   if (raw === null || raw === "") {
     const seeded = seedConfig();
     writeConfig(seeded, storage);
+
     return seeded;
   }
 
   try {
     const parsed = parseConfigJson(raw);
+
     if (parsed.cards.length === 0) {
       const seeded = seedConfig();
       writeConfig(seeded, storage);
+
       return seeded;
     }
+
     return parsed;
   } catch {
     const seeded = seedConfig();
     writeConfig(seeded, storage);
+
     return seeded;
   }
 };

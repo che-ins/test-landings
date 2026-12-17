@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+
 import { useConfiguredCard } from "../model/useConfiguredCard";
+
 import { BannerEmbed } from "./BannerEmbed";
 import { LinkEmbed } from "./LinkEmbed";
 import { WidgetEmbed } from "./WidgetEmbed";

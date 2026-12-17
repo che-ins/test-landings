@@ -2,6 +2,7 @@
 
 import { MantineProvider as MantineCoreProvider } from "@mantine/core";
 import type { ReactNode } from "react";
+
 import { mantineTheme } from "./mantineTheme";
 
 type MantineProviderProps = {

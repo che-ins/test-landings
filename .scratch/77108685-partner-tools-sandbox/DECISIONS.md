@@ -37,6 +37,12 @@
 - **Why:** в leaf тестов не было; спека явно допускает Vitest; org в основном на Jest, но для greenfield Next 16 + pure helper без DOM/RTL Vitest проще и достаточен.
 - **Rejected:** Jest «как везде в org» — лишний boilerplate для одного thin seam; Playwright e2e — out of scope Testing Decisions.
 
+## 2026-12-17 — Tests mirror src under `tests/`
+
+- **Decision:** Тесты в корневом `tests/`, путь повторяет FSD под `src/` (напр. `tests/entities/landingsConfig/landingsConfig.test.ts`). Vitest `include: tests/**/*.test.ts`. Рядом с модулем `__tests__/` не держим.
+- **Why:** как casco-front; src без тестового шума.
+- **Rejected:** оставлять `src/**/__tests__`.
+
 ## 2026-12-16 — LandingsConfig storage seam
 
 - **Decision:** `load`/`save`/`import` принимают `StorageLike` (getItem/setItem/removeItem); ключ `test-landings:config`; битый JSON при load → `{}` (как пустой); import валидирует целиком через `parseConfigJson` до записи.
@@ -126,3 +132,9 @@
 - **Decision:** UI-копирайт обычным языком («Настройка», «страница проверки»); HTML textarea `autosize`; партнёрские `<a>` и «Открыть страницу проверки» — `target="_blank"`.
 - **Why:** QA не должен читать доменный жаргон (Config card / Slot / blur); длинные сниппеты и проверка без потери Config.
 - **Rejected:** оставлять англ./жаргонные подсказки; фиксированная высота HTML.
+
+## 2026-12-17 — ESLint React + FSD + padding
+
+- **Decision:** `eslint` ~9.39; deps `eslint-plugin-react` / `react-hooks` / `jsx-a11y` / `boundaries` / `import` / `sonarjs` + `eslint-import-resolver-typescript`. Поверх `eslint-config-next`: react recommended + jsx-runtime, hooks recommended-latest, jsx-a11y recommended; `react-in-jsx-scope` / `prop-types` off. FSD как casco/ifl: `boundaries/element-types` + `import/order` с `@/` pathGroups. Пустые строки: `padding-line-between-statements`. Как casco: `complexity` / `max-depth` / `max-params` / `max-lines-per-function` + sonarjs cognitive / duplicate-string / identical-functions / collapsible-if. React-плагины в flat config не перерегистрируем (redefine с next).
+- **Why:** явный React-контур + жёсткие слои FSD + читаемые блоки кода.
+- **Rejected:** только транзитивные rules next; eslint^10 + legacy-peer-deps; без boundaries/sonarjs.

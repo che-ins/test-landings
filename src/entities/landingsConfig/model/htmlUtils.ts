@@ -12,6 +12,7 @@ export const escapeAttr = (value: string): string =>
 export const isHttpUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
+
     return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
@@ -31,6 +32,7 @@ export const hasInlineContent = (element: Element): boolean => {
     if (isElement(child)) {
       return true;
     }
+
     if (
       "data" in child &&
       typeof child.data === "string" &&
@@ -39,6 +41,7 @@ export const hasInlineContent = (element: Element): boolean => {
       return true;
     }
   }
+
   return false;
 };
 

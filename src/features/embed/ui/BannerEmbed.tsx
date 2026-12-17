@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+
 import {
   parseBannerHtml,
   type BannerParts,
@@ -23,6 +24,7 @@ export function BannerEmbed({ card }: BannerEmbedProps) {
 
   if (parsed.status === "pending") {
     const html = card.html;
+
     if (html === undefined) {
       setParsed({ status: "invalid" });
     } else {

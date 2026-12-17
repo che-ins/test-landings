@@ -11,9 +11,11 @@ export const isCardConfigured = (card: ConfigCard): boolean => {
   if (card.type === "link") {
     return hasNonEmptyString(card.url);
   }
+
   if (card.type === "banner" || card.type === "widget") {
     return hasNonEmptyString(card.html);
   }
+
   return false;
 };
 
@@ -40,6 +42,48 @@ export type CardUpdate = {
   html?: string;
 };
 
+const applyLinkFields = (card: ConfigCard, patch: CardUpdate): void => {
+  if (patch.url !== undefined) {
+    card.url = patch.url;
+  }
+
+  if (patch.label !== undefined) {
+    card.label = patch.label;
+  }
+};
+
+/** Смена type сбрасывает старый payload; поля из того же patch для нового type применяются. */
+const cardAfterTypeChange = (
+  card: ConfigCard,
+  patch: CardUpdate,
+): ConfigCard => {
+  const next: ConfigCard = { id: card.id, type: patch.type };
+
+  if (patch.type === "link") {
+    applyLinkFields(next, patch);
+  } else if (patch.html !== undefined) {
+    next.html = patch.html;
+  }
+
+  return next;
+};
+
+const cardWithPatch = (card: ConfigCard, patch: CardUpdate): ConfigCard => {
+  const next: ConfigCard = { ...card };
+
+  if (patch.type !== undefined) {
+    next.type = patch.type;
+  }
+
+  applyLinkFields(next, patch);
+
+  if (patch.html !== undefined) {
+    next.html = patch.html;
+  }
+
+  return next;
+};
+
 export const updateCard = (
   config: LandingsConfigData,
   cardId: string,
@@ -50,35 +94,10 @@ export const updateCard = (
       return card;
     }
 
-    // Смена type сбрасывает старый payload; поля из того же patch для нового type применяются.
     if (patch.type !== undefined && patch.type !== card.type) {
-      const next: ConfigCard = { id: card.id, type: patch.type };
-      if (patch.type === "link") {
-        if (patch.url !== undefined) {
-          next.url = patch.url;
-        }
-        if (patch.label !== undefined) {
-          next.label = patch.label;
-        }
-      } else if (patch.html !== undefined) {
-        next.html = patch.html;
-      }
-      return next;
+      return cardAfterTypeChange(card, patch);
     }
 
-    const next: ConfigCard = { ...card };
-    if (patch.type !== undefined) {
-      next.type = patch.type;
-    }
-    if (patch.url !== undefined) {
-      next.url = patch.url;
-    }
-    if (patch.label !== undefined) {
-      next.label = patch.label;
-    }
-    if (patch.html !== undefined) {
-      next.html = patch.html;
-    }
-    return next;
+    return cardWithPatch(card, patch);
   }),
 });

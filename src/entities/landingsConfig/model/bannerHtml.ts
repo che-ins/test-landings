@@ -30,11 +30,13 @@ export type BannerParts = {
 /** Разбирает сниппет кабинета в безопасные части; иначе бросает. */
 export const parseBannerHtml = (raw: string): BannerParts => {
   const trimmed = raw.trim();
+
   if (trimmed === "") {
     throw new LandingsConfigValidationError("banners.html must not be empty");
   }
 
   const cleaned = sanitizeHtml(trimmed, BANNER_SANITIZE).trim();
+
   if (cleaned === "") {
     throw new LandingsConfigValidationError(
       "banners.html: no safe <a>/<img> left after sanitize",
@@ -46,6 +48,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
     (node) => isElement(node) && node.name === "a",
     document.children,
   );
+
   if (anchors.length !== 1) {
     throw new LandingsConfigValidationError(
       "banners.html: expected exactly one <a>",
@@ -54,6 +57,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   const anchor = anchors[0] as Element;
   const href = getAttributeValue(anchor, "href")?.trim() ?? "";
+
   if (!isHttpUrl(href)) {
     throw new LandingsConfigValidationError(
       "banners.html: <a href> must be http(s) URL",
@@ -64,6 +68,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
     (node) => isElement(node) && node.name === "img",
     anchor.children,
   );
+
   if (images.length !== 1) {
     throw new LandingsConfigValidationError(
       "banners.html: expected exactly one <img> inside <a>",
@@ -72,6 +77,7 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 
   const image = images[0] as Element;
   const imageUrl = getAttributeValue(image, "src")?.trim() ?? "";
+
   if (!isHttpUrl(imageUrl)) {
     throw new LandingsConfigValidationError(
       "banners.html: <img src> must be http(s) URL",
@@ -90,5 +96,6 @@ export const parseBannerHtml = (raw: string): BannerParts => {
 /** Канонический безопасный HTML для хранения и Embed. */
 export const sanitizeBannerHtml = (raw: string): string => {
   const { href, imageUrl, alt } = parseBannerHtml(raw);
+
   return `<a href="${escapeAttr(href)}"><img src="${escapeAttr(imageUrl)}" alt="${escapeAttr(alt)}"/></a>`;
 };
