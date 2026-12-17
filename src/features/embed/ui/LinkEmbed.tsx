@@ -9,7 +9,7 @@ export function LinkEmbed({ card }: LinkEmbedProps) {
   const label = card.label?.trim() ? card.label.trim() : url;
 
   return (
-    <a href={url} rel="noopener noreferrer">
+    <a href={url} target="_blank" rel="noopener noreferrer">
       {label}
     </a>
   );

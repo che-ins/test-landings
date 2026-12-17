@@ -1,5 +1,18 @@
 "use client";
 
+import {
+  Alert,
+  Anchor,
+  Button,
+  Group,
+  Paper,
+  Select,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import {
@@ -17,16 +30,11 @@ import {
   type LandingsConfigData,
 } from "@/entities/landingsConfig";
 import {
-  buttonSecondaryClassName,
-  inputClassName,
-} from "@/shared/ui/formControls";
-import {
   BANNERS_HTML_PLACEHOLDER,
   LINKS_LABEL_PLACEHOLDER,
   LINKS_URL_PLACEHOLDER,
   WIDGET_HTML_PLACEHOLDER,
 } from "../model/placeholders";
-import { Field } from "./Field";
 
 const subscribeNoop = () => () => {};
 const getClientTrue = () => true;
@@ -37,6 +45,14 @@ const TYPE_LABELS: Record<CardType, string> = {
   banner: "Баннер",
   widget: "Виджет",
 };
+
+const TYPE_OPTIONS = [
+  { value: "", label: "Не выбран" },
+  ...CARD_TYPES.map((type) => ({
+    value: type,
+    label: TYPE_LABELS[type],
+  })),
+];
 
 const emptyConfig = (): LandingsConfigData => ({ cards: [] });
 
@@ -112,8 +128,11 @@ export function ConfigEditor() {
     clearCardError(cardId);
   };
 
-  const handleTypeChange = (cardId: string, typeValue: string) => {
-    const type = typeValue === "" ? undefined : (typeValue as CardType);
+  const handleTypeChange = (cardId: string, typeValue: string | null) => {
+    const type =
+      typeValue === null || typeValue === ""
+        ? undefined
+        : (typeValue as CardType);
     try {
       const next =
         type === undefined
@@ -160,25 +179,25 @@ export function ConfigEditor() {
 
   if (!ready) {
     return (
-      <p className="text-muted" aria-live="polite">
+      <Text c="dimmed" aria-live="polite">
         Загрузка Config…
-      </p>
+      </Text>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Config
-        </h1>
-        <p className="max-w-prose text-muted">
-          Добавьте Config card, выберите тип и заполните Slot. Сохранение — при
-          уходе с поля (blur); отдельной кнопки Save нет.
-        </p>
-      </div>
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <Title order={1}>Настройка</Title>
+        <Text c="dimmed" maw="65ch">
+          Добавьте карточку кнопкой «+», выберите тип инструмента и вставьте
+          данные из кабинета. Всё сохраняется само, когда уходите с поля —
+          отдельной кнопки «Сохранить» нет. Когда карточка готова, появится
+          ссылка на страницу проверки.
+        </Text>
+      </Stack>
 
-      <ul className="flex flex-col gap-4">
+      <Stack gap="md" component="ul" style={{ listStyle: "none", padding: 0 }}>
         {draftCards.map((card, index) => {
           const savedCard = saved.cards.find(
             (candidate) => candidate.id === card.id,
@@ -188,149 +207,145 @@ export function ConfigEditor() {
           const error = errors[card.id];
 
           return (
-            <li key={card.id}>
-              <article className="flex flex-col gap-4 rounded border border-border bg-surface p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-foreground">
+            <Paper
+              key={card.id}
+              component="li"
+              withBorder
+              p="md"
+              radius="sm"
+              bg="white"
+            >
+              <Stack gap="md">
+                <Group justify="space-between" align="center" wrap="wrap">
+                  <Title order={2} size="h4">
                     Карточка {index + 1}
-                  </h2>
-                  <button
-                    type="button"
-                    className={buttonSecondaryClassName}
+                  </Title>
+                  <Button
+                    variant="default"
                     onClick={() => handleRemoveCard(card.id)}
                   >
                     Удалить
-                  </button>
-                </div>
+                  </Button>
+                </Group>
 
-                <Field id={`${card.id}-type`} label="Тип">
-                  <select
-                    id={`${card.id}-type`}
-                    className={inputClassName}
-                    value={card.type ?? ""}
-                    onChange={(event) =>
-                      handleTypeChange(card.id, event.target.value)
-                    }
-                  >
-                    <option value="">Не выбран</option>
-                    {CARD_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {TYPE_LABELS[type]}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+                <Select
+                  label="Тип"
+                  data={TYPE_OPTIONS}
+                  value={card.type ?? ""}
+                  onChange={(value) => handleTypeChange(card.id, value)}
+                  allowDeselect={false}
+                />
 
                 {card.type === "link" ? (
                   <>
-                    <Field
-                      id={`${card.id}-url`}
+                    <TextInput
                       label="URL"
-                      hint="Кабинет: короткая /a?… (luke / www)"
-                    >
-                      <input
-                        id={`${card.id}-url`}
-                        className={inputClassName}
-                        type="url"
-                        value={card.url ?? ""}
-                        onChange={(event) =>
-                          patchDraftCard(card.id, { url: event.target.value })
-                        }
-                        onBlur={() => handleBlurSave(card.id)}
-                        placeholder={LINKS_URL_PLACEHOLDER}
-                        autoComplete="off"
-                      />
-                    </Field>
-                    <Field
-                      id={`${card.id}-label`}
+                      description="Скопируйте партнёрскую ссылку из кабинета"
+                      type="url"
+                      value={card.url ?? ""}
+                      onChange={(event) =>
+                        patchDraftCard(card.id, {
+                          url: event.currentTarget.value,
+                        })
+                      }
+                      onBlur={() => handleBlurSave(card.id)}
+                      placeholder={LINKS_URL_PLACEHOLDER}
+                      autoComplete="off"
+                    />
+                    <TextInput
                       label="Подпись"
-                      hint="Необязательно"
-                    >
-                      <input
-                        id={`${card.id}-label`}
-                        className={inputClassName}
-                        type="text"
-                        value={card.label ?? ""}
-                        onChange={(event) =>
-                          patchDraftCard(card.id, {
-                            label: event.target.value,
-                          })
-                        }
-                        onBlur={() => handleBlurSave(card.id)}
-                        placeholder={LINKS_LABEL_PLACEHOLDER}
-                        autoComplete="off"
-                      />
-                    </Field>
+                      description="Необязательно"
+                      value={card.label ?? ""}
+                      onChange={(event) =>
+                        patchDraftCard(card.id, {
+                          label: event.currentTarget.value,
+                        })
+                      }
+                      onBlur={() => handleBlurSave(card.id)}
+                      placeholder={LINKS_LABEL_PLACEHOLDER}
+                      autoComplete="off"
+                    />
                   </>
                 ) : null}
 
                 {card.type === "banner" ? (
-                  <Field
-                    id={`${card.id}-html`}
+                  <Textarea
                     label="HTML"
-                    hint="Сниппет из кабинета. При blur остаётся только безопасный a>img."
-                  >
-                    <textarea
-                      id={`${card.id}-html`}
-                      className={`${inputClassName} min-h-28 font-mono`}
-                      value={card.html ?? ""}
-                      onChange={(event) =>
-                        patchDraftCard(card.id, { html: event.target.value })
-                      }
-                      onBlur={() => handleBlurSave(card.id)}
-                      placeholder={BANNERS_HTML_PLACEHOLDER}
-                      spellCheck={false}
-                    />
-                  </Field>
+                    description="Вставьте HTML баннера из кабинета целиком"
+                    value={card.html ?? ""}
+                    onChange={(event) =>
+                      patchDraftCard(card.id, {
+                        html: event.currentTarget.value,
+                      })
+                    }
+                    onBlur={() => handleBlurSave(card.id)}
+                    placeholder={BANNERS_HTML_PLACEHOLDER}
+                    spellCheck={false}
+                    autosize
+                    minRows={4}
+                    maxRows={24}
+                    styles={{
+                      input: {
+                        fontFamily: "var(--mantine-font-family-monospace)",
+                      },
+                    }}
+                  />
                 ) : null}
 
                 {card.type === "widget" ? (
-                  <Field
-                    id={`${card.id}-html`}
+                  <Textarea
                     label="HTML"
-                    hint="Сниппет из кабинета. При blur — только div + внешний script."
-                  >
-                    <textarea
-                      id={`${card.id}-html`}
-                      className={`${inputClassName} min-h-36 font-mono`}
-                      value={card.html ?? ""}
-                      onChange={(event) =>
-                        patchDraftCard(card.id, { html: event.target.value })
-                      }
-                      onBlur={() => handleBlurSave(card.id)}
-                      placeholder={WIDGET_HTML_PLACEHOLDER}
-                      spellCheck={false}
-                    />
-                  </Field>
+                    description="Вставьте HTML виджета из кабинета целиком"
+                    value={card.html ?? ""}
+                    onChange={(event) =>
+                      patchDraftCard(card.id, {
+                        html: event.currentTarget.value,
+                      })
+                    }
+                    onBlur={() => handleBlurSave(card.id)}
+                    placeholder={WIDGET_HTML_PLACEHOLDER}
+                    spellCheck={false}
+                    autosize
+                    minRows={6}
+                    maxRows={32}
+                    styles={{
+                      input: {
+                        fontFamily: "var(--mantine-font-family-monospace)",
+                      },
+                    }}
+                  />
                 ) : null}
 
                 {error ? (
-                  <p className="text-sm text-danger" role="alert">
+                  <Alert color="red" role="alert" variant="light">
                     {error}
-                  </p>
+                  </Alert>
                 ) : null}
 
                 {configured ? (
-                  <p>
-                    <Link href={pathForEmbedCard(card.id)}>Открыть Embed</Link>
-                  </p>
+                  <Anchor
+                    component={Link}
+                    href={pathForEmbedCard(card.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Открыть страницу проверки
+                  </Anchor>
                 ) : null}
-              </article>
-            </li>
+              </Stack>
+            </Paper>
           );
         })}
-      </ul>
+      </Stack>
 
-      <div>
-        <button
-          type="button"
-          className={buttonSecondaryClassName}
-          onClick={handleAddCard}
-          aria-label="Добавить Config card"
-        >
-          +
-        </button>
-      </div>
-    </div>
+      <Button
+        variant="default"
+        onClick={handleAddCard}
+        aria-label="Добавить карточку"
+        w="fit-content"
+      >
+        +
+      </Button>
+    </Stack>
   );
 }

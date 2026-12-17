@@ -114,3 +114,15 @@
 - **Decision:** Одна client feature `EmbedByCard` на `/embed` (query `id`); `useConfiguredCard` → load + `getCard` + `isCardConfigured`, иначе `replace("/")`. Рендер: link → JSX `<a>`; banner → `parseBannerHtml` → `<a><img>`; widget → `parseWidgetHtml` + `createElement` mount/cleanup. Chrome «← Config» → `/`. `Suspense` вокруг `useSearchParams`. Маршруты `/links`, `/banners`, `/widgets/*` и stubs `LinksEmbed`/`BannersEmbed`/`WidgetsEmbed`/`useConfiguredSlot` удалены без редиректов.
 - **Why:** спека US16–20 / тикет 04; static export не даёт произвольный path-id → query; без `dangerouslySetInnerHTML`.
 - **Rejected:** оставить fixed Embed routes с redirect; dynamic `/embed/[id]`; RTL Embed (acceptance bar — только LandingsConfig).
+
+## 2026-12-17 — Mantine for UI components
+
+- **Decision:** UI — `@mantine/core` (+ hooks); `MantineProvider` `forceColorScheme="light"`, primary teal. PostCSS: `@tailwindcss/postcss` + `postcss-preset-mantine`. Config/AppShell на Mantine; кастомные `Field` / `formControls` удалены. Embed chrome — Tailwind/`next/link`.
+- **Why:** запрос на Mantine; не продуктный DS Cherehapa.
+- **Rejected:** hand-rolled formControls; тёмный color scheme.
+
+## 2026-12-17 — Config UX polish
+
+- **Decision:** UI-копирайт обычным языком («Настройка», «страница проверки»); HTML textarea `autosize`; партнёрские `<a>` и «Открыть страницу проверки» — `target="_blank"`.
+- **Why:** QA не должен читать доменный жаргон (Config card / Slot / blur); длинные сниппеты и проверка без потери Config.
+- **Rejected:** оставлять англ./жаргонные подсказки; фиксированная высота HTML.

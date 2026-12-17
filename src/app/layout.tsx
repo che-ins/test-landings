@@ -1,6 +1,10 @@
+import "@mantine/core/styles.css";
+
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import type { Metadata } from "next";
 import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import { MantineProvider } from "@/shared/ui/MantineProvider";
 import { AppShell } from "@/widgets/appShell";
 import "@/shared/styles/globals.css";
 
@@ -25,9 +29,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="ru"
       className={`${sourceSans.variable} ${sourceCode.variable} h-full antialiased`}
+      {...mantineHtmlProps}
     >
+      <head>
+        <ColorSchemeScript defaultColorScheme="light" />
+      </head>
       <body className="min-h-full font-sans">
-        <AppShell>{children}</AppShell>
+        <MantineProvider>
+          <AppShell>{children}</AppShell>
+        </MantineProvider>
       </body>
     </html>
   );

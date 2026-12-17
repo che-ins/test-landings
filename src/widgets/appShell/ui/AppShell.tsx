@@ -1,3 +1,6 @@
+"use client";
+
+import { AppShell as MantineAppShell, Anchor, Container } from "@mantine/core";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -7,20 +10,30 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-3xl items-center px-4 py-3">
-          <Link
+    <MantineAppShell header={{ height: 56 }} padding="md">
+      <MantineAppShell.Header>
+        <Container size="sm" h="100%" px="md">
+          <Anchor
+            component={Link}
             href="/"
-            className="font-semibold tracking-tight text-foreground no-underline hover:text-accent"
+            fw={600}
+            c="dark"
+            underline="never"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              height: "100%",
+            }}
           >
             Partner tools sandbox
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        {children}
-      </main>
-    </div>
+          </Anchor>
+        </Container>
+      </MantineAppShell.Header>
+      <MantineAppShell.Main>
+        <Container size="sm" py="md">
+          {children}
+        </Container>
+      </MantineAppShell.Main>
+    </MantineAppShell>
   );
 }

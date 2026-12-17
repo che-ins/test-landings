@@ -13,6 +13,8 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "domelementtype": "^3.0.0",
     "domutils": "^4.1.2",
     "htmlparser2": "^12.0.0",
@@ -22,7 +24,7 @@
     "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -30,6 +32,9 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "husky": "^9.1.7",
+    "postcss": "^8.5.35",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^3.2.7"

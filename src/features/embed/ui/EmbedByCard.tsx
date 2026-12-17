@@ -29,7 +29,7 @@ export function EmbedByCard() {
           href="/"
           className="text-sm text-muted underline-offset-2 hover:underline"
         >
-          ← Config
+          ← Настройка
         </Link>
       </p>
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">

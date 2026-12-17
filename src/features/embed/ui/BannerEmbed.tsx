@@ -47,7 +47,7 @@ export function BannerEmbed({ card }: BannerEmbedProps) {
   const { href, imageUrl, alt } = parsed.banner;
 
   return (
-    <a href={href} rel="noopener noreferrer">
+    <a href={href} target="_blank" rel="noopener noreferrer">
       {/* eslint-disable-next-line @next/next/no-img-element -- внешний URL баннера, static export */}
       <img src={imageUrl} alt={alt} />
     </a>
