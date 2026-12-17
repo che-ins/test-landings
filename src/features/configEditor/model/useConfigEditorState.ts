@@ -26,7 +26,7 @@ const messageFromSaveError = (error: unknown): string => {
     return error.message;
   }
 
-  return "Не удалось сохранить карточку.";
+  return "Не удалось сохранить инструмент.";
 };
 
 export const useConfigEditorState = () => {

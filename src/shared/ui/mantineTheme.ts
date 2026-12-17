@@ -1,5 +1,7 @@
 import { createTheme } from "@mantine/core";
 
+const pointerRoot = { root: { cursor: "pointer" } };
+
 /** Светлая утилитарная тема sandbox: зелёный accent, без dark scheme. */
 export const mantineTheme = createTheme({
   primaryColor: "teal",
@@ -23,10 +25,10 @@ export const mantineTheme = createTheme({
   components: {
     Anchor: {
       defaultProps: { underline: "hover" },
-      styles: { root: { cursor: "pointer" } },
+      styles: pointerRoot,
     },
-    Button: {
-      styles: { root: { cursor: "pointer" } },
-    },
+    Button: { styles: pointerRoot },
+    ActionIcon: { styles: pointerRoot },
+    UnstyledButton: { styles: pointerRoot },
   },
 });

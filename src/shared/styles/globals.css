@@ -41,12 +41,9 @@ body {
   line-height: 1.5;
 }
 
-a,
-button {
-  cursor: pointer;
-}
-
+/* Native <a> (next/link, Embed); Mantine Button/ActionIcon/Anchor — в mantineTheme. */
 a {
+  cursor: pointer;
   color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
