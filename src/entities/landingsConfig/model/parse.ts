@@ -1,13 +1,7 @@
 import { sanitizeBannerHtml } from "./bannerHtml";
 import { LandingsConfigValidationError } from "./errors";
-import { WIDGET_TYPES } from "./types";
-import type {
-  BannersSlot,
-  LandingsConfigData,
-  LinksSlot,
-  WidgetSlot,
-  WidgetType,
-} from "./types";
+import { CARD_TYPES } from "./types";
+import type { CardType, ConfigCard, LandingsConfigData } from "./types";
 import { sanitizeWidgetHtml } from "./widgetHtml";
 
 export { LandingsConfigValidationError } from "./errors";
@@ -15,98 +9,63 @@ export { LandingsConfigValidationError } from "./errors";
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const parseLinks = (value: unknown): LinksSlot | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (!isPlainObject(value)) {
-    throw new LandingsConfigValidationError("links must be an object");
-  }
-  if (typeof value.url !== "string") {
-    throw new LandingsConfigValidationError("links.url must be a string");
-  }
-  if (value.label === undefined) {
-    return { url: value.url };
-  }
-  if (typeof value.label !== "string") {
-    throw new LandingsConfigValidationError("links.label must be a string");
-  }
-  return { url: value.url, label: value.label };
-};
+const isCardType = (value: unknown): value is CardType =>
+  typeof value === "string" && (CARD_TYPES as readonly string[]).includes(value);
 
-const parseBanners = (value: unknown): BannersSlot | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (!isPlainObject(value)) {
-    throw new LandingsConfigValidationError("banners must be an object");
-  }
-  if (typeof value.html !== "string") {
-    throw new LandingsConfigValidationError("banners.html must be a string");
-  }
-  if (value.html.trim() === "") {
-    return undefined;
-  }
-  return { html: sanitizeBannerHtml(value.html) };
-};
-
-const parseWidget = (
-  value: unknown,
-  type: WidgetType,
-): WidgetSlot | undefined => {
+const parseCard = (value: unknown, index: number): ConfigCard => {
   if (!isPlainObject(value)) {
     throw new LandingsConfigValidationError(
-      `widgets.${type} must be an object`,
+      `cards[${index}] must be an object`,
     );
   }
-  if (typeof value.html !== "string") {
+  if (typeof value.id !== "string" || value.id.trim() === "") {
     throw new LandingsConfigValidationError(
-      `widgets.${type}.html must be a string`,
+      `cards[${index}].id must be a non-empty string`,
     );
   }
-  if (value.html.trim() === "") {
-    return undefined;
-  }
-  try {
-    return { html: sanitizeWidgetHtml(value.html) };
-  } catch (error) {
-    if (error instanceof LandingsConfigValidationError) {
+
+  const card: ConfigCard = { id: value.id };
+
+  if (value.type !== undefined) {
+    if (!isCardType(value.type)) {
       throw new LandingsConfigValidationError(
-        `widgets.${type}: ${error.message.replace(/^widgets\.html:\s*/, "")}`,
+        `cards[${index}].type must be link | banner | widget`,
       );
     }
-    throw error;
+    card.type = value.type;
   }
+
+  if (value.url !== undefined) {
+    if (typeof value.url !== "string") {
+      throw new LandingsConfigValidationError(
+        `cards[${index}].url must be a string`,
+      );
+    }
+    card.url = value.url;
+  }
+
+  if (value.label !== undefined) {
+    if (typeof value.label !== "string") {
+      throw new LandingsConfigValidationError(
+        `cards[${index}].label must be a string`,
+      );
+    }
+    card.label = value.label;
+  }
+
+  if (value.html !== undefined) {
+    if (typeof value.html !== "string") {
+      throw new LandingsConfigValidationError(
+        `cards[${index}].html must be a string`,
+      );
+    }
+    card.html = value.html;
+  }
+
+  return card;
 };
 
-const parseWidgets = (
-  value: unknown,
-): LandingsConfigData["widgets"] | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (!isPlainObject(value)) {
-    throw new LandingsConfigValidationError("widgets must be an object");
-  }
-
-  const widgets: NonNullable<LandingsConfigData["widgets"]> = {};
-  for (const key of Object.keys(value)) {
-    if (!WIDGET_TYPES.includes(key as WidgetType)) {
-      throw new LandingsConfigValidationError(`unknown widget type: ${key}`);
-    }
-  }
-  for (const type of WIDGET_TYPES) {
-    if (value[type] === undefined) {
-      continue;
-    }
-    const slot = parseWidget(value[type], type);
-    if (slot !== undefined) {
-      widgets[type] = slot;
-    }
-  }
-  return Object.keys(widgets).length > 0 ? widgets : undefined;
-};
-
+/** Парсит JSON конфига; санитизирует HTML payload при наличии. */
 export const parseConfigJson = (json: string): LandingsConfigData => {
   let raw: unknown;
   try {
@@ -119,25 +78,57 @@ export const parseConfigJson = (json: string): LandingsConfigData => {
     throw new LandingsConfigValidationError("config must be an object");
   }
 
-  const allowedKeys = new Set(["links", "banners", "widgets"]);
+  if (!Array.isArray(raw.cards)) {
+    throw new LandingsConfigValidationError("cards must be an array");
+  }
+
   for (const key of Object.keys(raw)) {
-    if (!allowedKeys.has(key)) {
+    if (key !== "cards") {
       throw new LandingsConfigValidationError(`unknown config key: ${key}`);
     }
   }
 
-  const config: LandingsConfigData = {};
-  const links = parseLinks(raw.links);
-  if (links !== undefined) {
-    config.links = links;
+  const cards = raw.cards.map((item, index) =>
+    normalizeCard(parseCard(item, index), index),
+  );
+
+  return { cards };
+};
+
+const normalizeCard = (card: ConfigCard, index: number): ConfigCard => {
+  const next: ConfigCard = { id: card.id };
+
+  if (card.type === undefined) {
+    return next;
   }
-  const banners = parseBanners(raw.banners);
-  if (banners !== undefined) {
-    config.banners = banners;
+
+  next.type = card.type;
+
+  if (card.type === "link") {
+    if (card.url !== undefined && card.url.trim() !== "") {
+      next.url = card.url.trim();
+    }
+    if (card.label !== undefined && card.label.trim() !== "") {
+      next.label = card.label;
+    }
+    return next;
   }
-  const widgets = parseWidgets(raw.widgets);
-  if (widgets !== undefined) {
-    config.widgets = widgets;
+
+  if (card.html !== undefined && card.html.trim() !== "") {
+    try {
+      next.html =
+        card.type === "banner"
+          ? sanitizeBannerHtml(card.html)
+          : sanitizeWidgetHtml(card.html);
+    } catch (error) {
+      if (error instanceof LandingsConfigValidationError) {
+        throw new LandingsConfigValidationError(
+          `cards[${index}]: ${error.message}`,
+        );
+      }
+      throw error;
+    }
   }
-  return config;
+
+  return next;
 };

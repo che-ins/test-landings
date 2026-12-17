@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  EMBED_SLOT_IDS,
-  exportConfigJson,
-  importConfigJson,
-  isSlotConfigured,
+  addCard,
+  getCard,
+  isCardConfigured,
   LandingsConfigValidationError,
-  listConfiguredSlots,
   loadConfig,
-  parseConfigJson,
-  pathForEmbedSlot,
+  pathForEmbedCard,
+  removeCard,
   sanitizeBannerHtml,
   sanitizeWidgetHtml,
   saveConfig,
   STORAGE_KEY,
+  updateCard,
   type StorageLike,
 } from "@/entities/landingsConfig";
 
@@ -46,132 +45,211 @@ const SAFE_WIDGET_HTML = `<div id="che-smallWidget"></div>
 </script>`;
 
 describe("LandingsConfig", () => {
-  it("empty storage → no Embed slot is configured", () => {
-    const storage = createMemoryStorage();
-    const config = loadConfig(storage);
+  it("empty / broken storage → seed { cards: [{ id }] } and write; reload keeps same id", () => {
+    const empty = createMemoryStorage();
+    const seeded = loadConfig(empty);
 
-    expect(listConfiguredSlots(config)).toEqual([]);
-    for (const slotId of EMBED_SLOT_IDS) {
-      expect(isSlotConfigured(slotId, config)).toBe(false);
-    }
-  });
-
-  it("save links → only links configured", () => {
-    const storage = createMemoryStorage();
-    saveConfig(
-      {
-        links: { url: "https://funk.example/partner", label: "Buy" },
-      },
-      storage,
+    expect(seeded.cards).toHaveLength(1);
+    expect(seeded.cards[0].id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
     );
+    expect(isCardConfigured(seeded.cards[0])).toBe(false);
+    expect(empty.getItem(STORAGE_KEY)).toBe(JSON.stringify(seeded));
 
-    const config = loadConfig(storage);
+    const reloaded = loadConfig(empty);
+    expect(reloaded.cards[0].id).toBe(seeded.cards[0].id);
 
-    expect(isSlotConfigured("links", config)).toBe(true);
-    expect(listConfiguredSlots(config)).toEqual(["links"]);
-    expect(isSlotConfigured("banners", config)).toBe(false);
-    expect(isSlotConfigured("widgets.travel-sw", config)).toBe(false);
+    const broken = createMemoryStorage({ [STORAGE_KEY]: "{not-json" });
+    const reseeds = loadConfig(broken);
+    expect(reseeds.cards).toHaveLength(1);
+    expect(broken.getItem(STORAGE_KEY)).toBe(JSON.stringify(reseeds));
+
+    const foreign = createMemoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ links: { url: "https://x" } }),
+    });
+    const fromForeign = loadConfig(foreign);
+    expect(fromForeign.cards).toHaveLength(1);
+    expect(foreign.getItem(STORAGE_KEY)).toBe(JSON.stringify(fromForeign));
   });
 
-  it("save one widget type → only that widget slot configured", () => {
+  it("card without type / required fields → not configured", () => {
+    expect(isCardConfigured({ id: "a" })).toBe(false);
+    expect(isCardConfigured({ id: "a", type: "link" })).toBe(false);
+    expect(isCardConfigured({ id: "a", type: "link", url: "   " })).toBe(
+      false,
+    );
+    expect(isCardConfigured({ id: "a", type: "banner" })).toBe(false);
+    expect(isCardConfigured({ id: "a", type: "banner", html: "" })).toBe(
+      false,
+    );
+    expect(isCardConfigured({ id: "a", type: "widget", html: "  " })).toBe(
+      false,
+    );
+  });
+
+  it("save link / banner / widget with valid payload → configured", () => {
     const storage = createMemoryStorage();
+    const { cards } = loadConfig(storage);
+    const cardId = cards[0].id;
+
     saveConfig(
       {
-        widgets: {
-          "travel-sw": {
-            html: SAFE_WIDGET_HTML,
+        cards: [
+          {
+            id: cardId,
+            type: "link",
+            url: "https://funk.example/partner",
+            label: "Buy",
           },
-        },
+        ],
       },
       storage,
     );
+    expect(isCardConfigured(getCard(loadConfig(storage), cardId)!)).toBe(true);
 
-    const config = loadConfig(storage);
+    saveConfig(
+      {
+        cards: [{ id: cardId, type: "banner", html: SAFE_BANNER_HTML }],
+      },
+      storage,
+    );
+    const bannerCard = getCard(loadConfig(storage), cardId)!;
+    expect(isCardConfigured(bannerCard)).toBe(true);
+    expect(bannerCard.html).toContain("luke.cherehapa.ru");
+    expect(bannerCard.html).not.toContain("<script");
 
-    expect(isSlotConfigured("widgets.travel-sw", config)).toBe(true);
-    expect(listConfiguredSlots(config)).toEqual(["widgets.travel-sw"]);
-    expect(isSlotConfigured("widgets.travel-wl", config)).toBe(false);
-    expect(isSlotConfigured("links", config)).toBe(false);
+    saveConfig(
+      {
+        cards: [{ id: cardId, type: "widget", html: SAFE_WIDGET_HTML }],
+      },
+      storage,
+    );
+    const widgetCard = getCard(loadConfig(storage), cardId)!;
+    expect(isCardConfigured(widgetCard)).toBe(true);
+    expect(widgetCard.html).toContain("smallWidget.min.js");
   });
 
-  it("export JSON → import of the same JSON restores slots", () => {
-    const source = createMemoryStorage();
-    const payload = {
-      links: { url: "https://funk.example/a", label: "A" },
-      banners: {
-        html: sanitizeBannerHtml(SAFE_BANNER_HTML),
-      },
-      widgets: {
-        "osago-sw": {
-          html: sanitizeWidgetHtml(`<div id="che-osago-sw"></div>
-<script data-che-options='{"partnerId":"p1"}' src="https://cdn.example/osago.js"></script>`),
-        },
-      },
-    };
-    saveConfig(payload, source);
-
-    const json = exportConfigJson(loadConfig(source));
-    const target = createMemoryStorage();
-    importConfigJson(json, target);
-
-    expect(loadConfig(target)).toEqual(payload);
-    expect(listConfiguredSlots(loadConfig(target))).toEqual([
-      "links",
-      "banners",
-      "widgets.osago-sw",
-    ]);
-  });
-
-  it("broken / foreign import JSON → validation error, storage unchanged", () => {
+  it("several cards of the same type are independent by id", () => {
     const storage = createMemoryStorage();
-    saveConfig({ links: { url: "https://funk.example/keep" } }, storage);
+    let config = loadConfig(storage);
+    config = addCard(config);
+    const [firstId, secondId] = [config.cards[0].id, config.cards[1].id];
+
+    config = updateCard(config, firstId, {
+      type: "link",
+      url: "https://funk.example/one",
+    });
+    config = updateCard(config, secondId, {
+      type: "link",
+      url: "https://funk.example/two",
+    });
+    saveConfig(config, storage);
+
+    const loaded = loadConfig(storage);
+    expect(getCard(loaded, firstId)?.url).toBe("https://funk.example/one");
+    expect(getCard(loaded, secondId)?.url).toBe("https://funk.example/two");
+    expect(isCardConfigured(getCard(loaded, firstId)!)).toBe(true);
+    expect(isCardConfigured(getCard(loaded, secondId)!)).toBe(true);
+  });
+
+  it("type change → payload cleared, same id, not configured", () => {
+    const storage = createMemoryStorage();
+    let config = loadConfig(storage);
+    const cardId = config.cards[0].id;
+
+    config = updateCard(config, cardId, {
+      type: "link",
+      url: "https://funk.example/keep-id",
+      label: "L",
+    });
+    saveConfig(config, storage);
+
+    config = updateCard(loadConfig(storage), cardId, { type: "banner" });
+    expect(config.cards[0]).toEqual({ id: cardId, type: "banner" });
+    expect(isCardConfigured(config.cards[0])).toBe(false);
+
+    saveConfig(config, storage);
+    expect(getCard(loadConfig(storage), cardId)).toEqual({
+      id: cardId,
+      type: "banner",
+    });
+  });
+
+  it("remove card → get by id empty / not configured", () => {
+    const storage = createMemoryStorage();
+    let config = loadConfig(storage);
+    config = addCard(config);
+    const removedId = config.cards[0].id;
+    const keptId = config.cards[1].id;
+
+    config = removeCard(config, removedId);
+    saveConfig(config, storage);
+
+    const loaded = loadConfig(storage);
+    expect(getCard(loaded, removedId)).toBeUndefined();
+    expect(getCard(loaded, keptId)?.id).toBe(keptId);
+  });
+
+  it("failed validation / sanitize on save → storage unchanged", () => {
+    const storage = createMemoryStorage();
+    let config = loadConfig(storage);
+    const cardId = config.cards[0].id;
+    config = updateCard(config, cardId, {
+      type: "link",
+      url: "https://funk.example/keep",
+    });
+    saveConfig(config, storage);
     const before = storage.getItem(STORAGE_KEY);
 
-    expect(() => importConfigJson("{not-json", storage)).toThrow();
     expect(() =>
-      importConfigJson(JSON.stringify({ foo: 1 }), storage),
-    ).toThrow();
+      saveConfig(
+        {
+          cards: [
+            {
+              id: cardId,
+              type: "banner",
+              html: `<a href="javascript:alert(1)"><img src="https://cdn.example/x.png" alt="x"/></a>`,
+            },
+          ],
+        },
+        storage,
+      ),
+    ).toThrow(LandingsConfigValidationError);
+
     expect(() =>
-      importConfigJson(JSON.stringify({ links: { url: 42 } }), storage),
-    ).toThrow();
+      saveConfig(
+        {
+          cards: [
+            {
+              id: cardId,
+              type: "widget",
+              html: `<script src="javascript:alert(1)"></script>`,
+            },
+          ],
+        },
+        storage,
+      ),
+    ).toThrow(LandingsConfigValidationError);
 
     expect(storage.getItem(STORAGE_KEY)).toBe(before);
-    expect(isSlotConfigured("links", loadConfig(storage))).toBe(true);
-  });
-
-  it("slot without required fields → not configured", () => {
-    const config = parseConfigJson(
-      JSON.stringify({
-        links: { url: "" },
-        banners: { html: "" },
-        widgets: {
-          "mortgage-wl": { html: "   " },
-          "travel-wl": {
-            html: `<div><script src="https://cdn.example/ok.js"></script></div>`,
-          },
-        },
-      }),
+    expect(getCard(loadConfig(storage), cardId)?.url).toBe(
+      "https://funk.example/keep",
     );
-
-    expect(isSlotConfigured("links", config)).toBe(false);
-    expect(isSlotConfigured("banners", config)).toBe(false);
-    expect(isSlotConfigured("widgets.mortgage-wl", config)).toBe(false);
-    expect(isSlotConfigured("widgets.travel-wl", config)).toBe(true);
   });
 
-  it("banner HTML sanitize → keeps safe a>img, rejects script/javascript", () => {
+  it("pathForEmbedCard includes cardId as query id", () => {
+    expect(pathForEmbedCard("abc-123")).toBe("/embed?id=abc-123");
+    expect(pathForEmbedCard("550e8400-e29b-41d4-a716-446655440000")).toBe(
+      "/embed?id=550e8400-e29b-41d4-a716-446655440000",
+    );
+  });
+
+  it("banner / widget sanitize helpers reject unsafe HTML", () => {
     const sanitized = sanitizeBannerHtml(
       `${SAFE_BANNER_HTML}<script>alert(1)</script>`,
     );
     expect(sanitized).toContain("luke.cherehapa.ru");
-    expect(sanitized).toContain("banner_image/5fda9342905f1.jpg");
     expect(sanitized).not.toContain("<script");
-
-    expect(() =>
-      sanitizeBannerHtml(
-        `<a href="javascript:alert(1)"><img src="https://cdn.example/x.png" alt="x"/></a>`,
-      ),
-    ).toThrow(LandingsConfigValidationError);
 
     expect(() =>
       sanitizeBannerHtml(
@@ -179,35 +257,10 @@ describe("LandingsConfig", () => {
       ),
     ).toThrow(LandingsConfigValidationError);
 
-    const storage = createMemoryStorage();
-    saveConfig({ banners: { html: SAFE_BANNER_HTML } }, storage);
-    expect(isSlotConfigured("banners", loadConfig(storage))).toBe(true);
-  });
-
-  it("pathForEmbedSlot maps each Embed slot id to its route", () => {
-    expect(pathForEmbedSlot("links")).toBe("/links");
-    expect(pathForEmbedSlot("banners")).toBe("/banners");
-    expect(pathForEmbedSlot("widgets.travel-sw")).toBe("/widgets/travel-sw");
-    expect(pathForEmbedSlot("widgets.mortgage-wl")).toBe(
-      "/widgets/mortgage-wl",
-    );
-    expect(pathForEmbedSlot("widgets.osago-sw")).toBe("/widgets/osago-sw");
-  });
-
-  it("widget HTML sanitize → external script only, rejects inline/on*", () => {
-    const sanitized = sanitizeWidgetHtml(SAFE_WIDGET_HTML);
-    expect(sanitized).toContain('id="che-smallWidget"');
-    expect(sanitized).toContain("smallWidget.min.js");
-    expect(sanitized).toContain("data-che-options");
-
     expect(() =>
       sanitizeWidgetHtml(
         `<div id="che-smallWidget"></div><script src="https://cdn.example/x.js">alert(1)</script>`,
       ),
-    ).toThrow(LandingsConfigValidationError);
-
-    expect(() =>
-      sanitizeWidgetHtml(`<script src="javascript:alert(1)"></script>`),
     ).toThrow(LandingsConfigValidationError);
 
     expect(() =>

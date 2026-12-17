@@ -1,40 +1,19 @@
-export const WIDGET_TYPES = [
-  "travel-sw",
-  "travel-wl",
-  "mortgage-sw",
-  "mortgage-wl",
-  "osago-sw",
-] as const;
+export const CARD_TYPES = ["link", "banner", "widget"] as const;
 
-export type WidgetType = (typeof WIDGET_TYPES)[number];
+export type CardType = (typeof CARD_TYPES)[number];
 
-export const EMBED_SLOT_IDS = [
-  "links",
-  "banners",
-  ...WIDGET_TYPES.map((type) => `widgets.${type}` as const),
-] as const;
-
-export type EmbedSlotId = (typeof EMBED_SLOT_IDS)[number];
-
-export type LinksSlot = {
-  url: string;
+export type ConfigCard = {
+  id: string;
+  type?: CardType;
+  /** Payload для type=link */
+  url?: string;
   label?: string;
-};
-
-export type BannersSlot = {
-  /** Санитизированный сниппет кабинета: один безопасный `<a><img>` */
-  html: string;
-};
-
-export type WidgetSlot = {
-  /** Санитизированный сниппет кабинета: безопасный `<div>` + внешний `<script>` */
-  html: string;
+  /** Payload для type=banner | widget — санитизированный HTML */
+  html?: string;
 };
 
 export type LandingsConfigData = {
-  links?: LinksSlot;
-  banners?: BannersSlot;
-  widgets?: Partial<Record<WidgetType, WidgetSlot>>;
+  cards: ConfigCard[];
 };
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;

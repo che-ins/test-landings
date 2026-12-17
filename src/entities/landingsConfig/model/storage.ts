@@ -1,59 +1,54 @@
-import { sanitizeBannerHtml } from "./bannerHtml";
+import { createEmptyCard } from "./cards";
 import { STORAGE_KEY } from "./constants";
 import { parseConfigJson } from "./parse";
-import type { LandingsConfigData, StorageLike, WidgetType } from "./types";
-import { WIDGET_TYPES } from "./types";
-import { sanitizeWidgetHtml } from "./widgetHtml";
+import type { LandingsConfigData, StorageLike } from "./types";
 
-const normalizeConfig = (config: LandingsConfigData): LandingsConfigData => {
-  const next: LandingsConfigData = { ...config };
+const seedConfig = (): LandingsConfigData => ({
+  cards: [createEmptyCard()],
+});
 
-  if (config.banners) {
-    next.banners = { html: sanitizeBannerHtml(config.banners.html) };
-  }
-
-  if (config.widgets) {
-    const widgets: NonNullable<LandingsConfigData["widgets"]> = {};
-    for (const type of WIDGET_TYPES) {
-      const slot = config.widgets[type as WidgetType];
-      if (!slot) {
-        continue;
-      }
-      widgets[type as WidgetType] = { html: sanitizeWidgetHtml(slot.html) };
-    }
-    next.widgets = Object.keys(widgets).length > 0 ? widgets : undefined;
-  }
-
-  return next;
+const writeConfig = (
+  config: LandingsConfigData,
+  storage: StorageLike,
+): void => {
+  storage.setItem(STORAGE_KEY, JSON.stringify(config));
 };
 
+/**
+ * Читает конфиг из storage. Пустой / битый / чужая схема → seed одной card
+ * и немедленная запись. Повторный load сохраняет тот же id.
+ */
 export const loadConfig = (storage: StorageLike): LandingsConfigData => {
   const raw = storage.getItem(STORAGE_KEY);
   if (raw === null || raw === "") {
-    return {};
+    const seeded = seedConfig();
+    writeConfig(seeded, storage);
+    return seeded;
   }
+
   try {
-    return parseConfigJson(raw);
+    const parsed = parseConfigJson(raw);
+    if (parsed.cards.length === 0) {
+      const seeded = seedConfig();
+      writeConfig(seeded, storage);
+      return seeded;
+    }
+    return parsed;
   } catch {
-    return {};
+    const seeded = seedConfig();
+    writeConfig(seeded, storage);
+    return seeded;
   }
 };
 
+/**
+ * Нормализует (sanitize HTML) и пишет конфиг. При ошибке валидации
+ * не трогает storage.
+ */
 export const saveConfig = (
   config: LandingsConfigData,
   storage: StorageLike,
 ): void => {
-  storage.setItem(STORAGE_KEY, JSON.stringify(normalizeConfig(config)));
-};
-
-export const exportConfigJson = (config: LandingsConfigData): string =>
-  JSON.stringify(config, null, 2);
-
-export const importConfigJson = (
-  json: string,
-  storage: StorageLike,
-): LandingsConfigData => {
-  const config = parseConfigJson(json);
-  saveConfig(config, storage);
-  return config;
+  const normalized = parseConfigJson(JSON.stringify(config));
+  writeConfig(normalized, storage);
 };

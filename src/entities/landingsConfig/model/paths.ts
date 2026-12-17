@@ -1,11 +1,3 @@
-import type { EmbedSlotId } from "./types";
-
-export const pathForEmbedSlot = (slotId: EmbedSlotId): string => {
-  if (slotId === "links") {
-    return "/links";
-  }
-  if (slotId === "banners") {
-    return "/banners";
-  }
-  return `/${slotId.replace(".", "/")}`;
-};
+/** Путь Embed page для Config card (query `id`). */
+export const pathForEmbedCard = (cardId: string): string =>
+  `/embed?id=${encodeURIComponent(cardId)}`;

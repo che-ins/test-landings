@@ -1,5 +1,5 @@
 import { WidgetsEmbed } from "@/features/embed";
 
-const TravelWlWidgetPage = () => <WidgetsEmbed widgetType="travel-wl" />;
-
-export default TravelWlWidgetPage;
+export default function WidgetPage() {
+  return <WidgetsEmbed />;
+}

@@ -1,51 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import {
-  isSlotConfigured,
-  loadConfig,
-  type EmbedSlotId,
-  type LandingsConfigData,
-} from "@/entities/landingsConfig";
+import { useEffect } from "react";
 
-const subscribeNoop = () => () => {};
-const getClientTrue = () => true;
-const getServerFalse = () => false;
-
-type SlotState =
-  | { status: "pending" }
-  | { status: "redirect" }
-  | { status: "ready"; config: LandingsConfigData };
-
-export const useConfiguredSlot = (
-  slotId: EmbedSlotId,
-): LandingsConfigData | null => {
+/**
+ * Fixed-slot Embed снят (тикет 02). Редирект на `/` до `/embed?id=` (тикет 04).
+ */
+export const useConfiguredSlot = (): null => {
   const router = useRouter();
-  const isClient = useSyncExternalStore(
-    subscribeNoop,
-    getClientTrue,
-    getServerFalse,
-  );
-  const [state, setState] = useState<SlotState>({ status: "pending" });
-
-  if (isClient && state.status === "pending") {
-    const config = loadConfig(window.localStorage);
-    if (!isSlotConfigured(slotId, config)) {
-      setState({ status: "redirect" });
-    } else {
-      setState({ status: "ready", config });
-    }
-  }
 
   useEffect(() => {
-    if (state.status === "redirect") {
-      router.replace("/config");
-    }
-  }, [state.status, router]);
+    router.replace("/");
+  }, [router]);
 
-  if (state.status !== "ready") {
-    return null;
-  }
-  return state.config;
+  return null;
 };

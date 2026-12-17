@@ -1,17 +1,2 @@
-import type { EmbedSlotId, WidgetType } from "@/entities/landingsConfig";
-
-const LINKS_LABEL = "Ссылка";
-const BANNERS_LABEL = "Баннер";
-
-const widgetLabel = (type: WidgetType): string => `Виджет ${type}`;
-
-export const labelForEmbedSlot = (slotId: EmbedSlotId): string => {
-  if (slotId === "links") {
-    return LINKS_LABEL;
-  }
-  if (slotId === "banners") {
-    return BANNERS_LABEL;
-  }
-  const type = slotId.slice("widgets.".length) as WidgetType;
-  return widgetLabel(type);
-};
+/** Labels fixed-slot хаба сняты вместе со слотами (тикет 02). */
+export const labelForEmbedSlot = (slotId: string): string => slotId;

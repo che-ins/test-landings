@@ -3,26 +3,24 @@ export {
   sanitizeBannerHtml,
   type BannerParts,
 } from "./model/bannerHtml";
+export {
+  addCard,
+  getCard,
+  isCardConfigured,
+  removeCard,
+  updateCard,
+  type CardUpdate,
+} from "./model/cards";
 export { STORAGE_KEY } from "./model/constants";
-export { LandingsConfigValidationError, parseConfigJson } from "./model/parse";
-export { pathForEmbedSlot } from "./model/paths";
-export { isSlotConfigured, listConfiguredSlots } from "./model/slots";
+export { LandingsConfigValidationError } from "./model/errors";
+export { pathForEmbedCard } from "./model/paths";
+export { loadConfig, saveConfig } from "./model/storage";
 export {
-  exportConfigJson,
-  importConfigJson,
-  loadConfig,
-  saveConfig,
-} from "./model/storage";
-export {
-  EMBED_SLOT_IDS,
-  WIDGET_TYPES,
-  type BannersSlot,
-  type EmbedSlotId,
+  CARD_TYPES,
+  type CardType,
+  type ConfigCard,
   type LandingsConfigData,
-  type LinksSlot,
   type StorageLike,
-  type WidgetSlot,
-  type WidgetType,
 } from "./model/types";
 export {
   parseWidgetHtml,

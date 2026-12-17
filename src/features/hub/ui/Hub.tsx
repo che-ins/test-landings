@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import {
-  listConfiguredSlots,
+  isCardConfigured,
   loadConfig,
-  pathForEmbedSlot,
-  type EmbedSlotId,
+  pathForEmbedCard,
+  type ConfigCard,
 } from "@/entities/landingsConfig";
-import { labelForEmbedSlot } from "../model/slotLabel";
 
 const subscribeNoop = () => () => {};
 const getClientTrue = () => true;
 const getServerFalse = () => false;
 
+/**
+ * Временный хаб до тикета 03 (Config на `/`) и 04 (`/embed?id=`).
+ * Показывает configured cards из storage v2.
+ */
 export function Hub() {
   const isClient = useSyncExternalStore(
     subscribeNoop,
@@ -21,11 +24,11 @@ export function Hub() {
     getServerFalse,
   );
   const [ready, setReady] = useState(false);
-  const [configuredSlots, setConfiguredSlots] = useState<EmbedSlotId[]>([]);
+  const [configuredCards, setConfiguredCards] = useState<ConfigCard[]>([]);
 
   if (isClient && !ready) {
     const config = loadConfig(window.localStorage);
-    setConfiguredSlots(listConfiguredSlots(config));
+    setConfiguredCards(config.cards.filter((card) => isCardConfigured(card)));
     setReady(true);
   }
 
@@ -36,7 +39,8 @@ export function Hub() {
           Хаб
         </h1>
         <p className="max-w-prose text-muted">
-          Ссылки на Embed появляются после сохранения слота на Config.
+          Config cards модель в storage v2 готова; UI редактора — следующий
+          тикет.
         </p>
       </div>
 
@@ -44,13 +48,13 @@ export function Hub() {
         <Link href="/config">Открыть Config</Link>
       </p>
 
-      {ready && configuredSlots.length > 0 ? (
+      {ready && configuredCards.length > 0 ? (
         <nav aria-label="Настроенные Embed">
           <ul className="flex flex-col gap-2">
-            {configuredSlots.map((slotId) => (
-              <li key={slotId}>
-                <Link href={pathForEmbedSlot(slotId)}>
-                  {labelForEmbedSlot(slotId)}
+            {configuredCards.map((card) => (
+              <li key={card.id}>
+                <Link href={pathForEmbedCard(card.id)}>
+                  {card.type ?? "card"} ({card.id})
                 </Link>
               </li>
             ))}
@@ -58,9 +62,10 @@ export function Hub() {
         </nav>
       ) : null}
 
-      {ready && configuredSlots.length === 0 ? (
+      {ready && configuredCards.length === 0 ? (
         <p className="text-sm text-muted">
-          Пока нет настроенных слотов. Заполните Config и вернитесь сюда.
+          Пока нет configured cards. Заполните Config (после тикета 03) и
+          вернитесь сюда.
         </p>
       ) : null}
     </div>

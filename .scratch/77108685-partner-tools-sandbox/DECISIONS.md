@@ -90,3 +90,15 @@
 - **Decision:** один client `WidgetsEmbed({ widgetType })` + пять тонких `app/widgets/<type>/page.tsx`. Mount в effect: при `containerId` — пустой `div#id` + sibling `script`; без id — `div` с `script` внутри (как `sanitizeWidgetHtml`). Атрибуты script через `createElement` (`src` / `id` / `data-che-*`); cleanup `host.replaceChildren()`. Пустой/битый слот → Config через `useConfiguredSlot` + parse fail. Без `dangerouslySetInnerHTML`; без dynamic route (static export + явные пути спеки).
 - **Why:** спека US4–5 / 13–14; DOM remount совпадает с каноническим сниппетом; переиспользует хелпер из 05.
 - **Rejected:** `dangerouslySetInnerHTML`; React-only контейнер + sibling script всегда; dynamic `[type]`; дублировать mount в пяти page.
+
+## 2026-12-17 — Config cards at root (no hub / no JSON)
+
+- **Decision:** Хаб убрать; Config = `/`; `/config` удалить без редиректа. Fixed Embed `/links`, `/banners`, `/widgets/*` заменить на одну `/embed?id=<cardId>`. UI — динамический список Config card (select link|banner|widget, без subtype виджета); `+` append; delete; save on blur; ссылка на Embed только после configured; JSON import/export UI убрать. Storage: `{ cards: [] }`, ключ `test-landings:config:v2`, без миграции; пустой/битый → seed одной card с uuid и сразу write. Несколько cards одного type ок. Смена type сбрасывает payload. Acceptance — LandingsConfig cards API (не hub/JSON).
+- **Why:** grill 2026-12-17 — QA хочет сразу работать с карточками на корне и открывать Embed из карточки; fixed slots + хаб + JSON мешали; static export не отдаёт произвольные path-id → query на `/embed`.
+- **Rejected:** хаб «только configured»; одна сущность на тип; отдельный select subtype виджета; Save-кнопка; JSON copy/paste; redirect `/config`→`/`; dynamic `/embed/[id]` без generateStaticParams; миграция со старого ключа.
+
+## 2026-12-17 — LandingsConfig cards API (ticket 02)
+
+- **Decision:** Публичный seam — `loadConfig` (seed+write), `saveConfig` (normalize via parse+sanitize, throw до write), `isCardConfigured` / `getCard` / `addCard` / `removeCard` / `updateCard`, `pathForEmbedCard(cardId)` → `/embed?id=…`. `ConfigCard`: `{ id, type?, url?, label?, html? }`. Id — `crypto.randomUUID()`. Смена `type` в `updateCard` сбрасывает старый payload; поля из того же patch для нового type применяются. Из публичного API убраны fixed slots, `export`/`import` JSON, `parseConfigJson`. Старые Hub/ConfigEditor/Embed — временные stubs до тикетов 03/04 (tsc зелёный).
+- **Why:** Testing Decisions — один acceptance bar на cards API; без миграции и без JSON UI.
+- **Rejected:** сохранить v1 API/алиасы; DI генератора id в load (достаточно uuid + стабильность reload); discriminated union ConfigCard — плоский shape проще для storage/update.

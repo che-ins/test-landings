@@ -9,13 +9,17 @@
 _Avoid_: demo site, staging, funk, landing promo
 
 **Config**:
-Страница и сохранённый набор параметров, из которых Embed page берёт данные слотов.
-_Avoid_: settings, admin, dashboard
+Страница `/` и сохранённый в браузере набор Config card, из которых Embed page берёт Slot.
+_Avoid_: settings, admin, dashboard, hub
+
+**Config card**:
+Элемент списка на Config: выбираемый тип (ссылка / баннер / виджет) и поля Slot; после configured показывает ссылку на свою Embed page.
+_Avoid_: row, form section, tool tile
 
 **Slot**:
-Именованная ячейка конфигурации ровно для одной Embed page (одна ссылка, один баннер или один тип виджета).
+Данные одной Embed page внутри Config card (тип + payload: URL ссылки или HTML баннера/виджета).
 _Avoid_: tool, widget instance, embed code blob
 
 **Embed page**:
-Тестовая страница, которая встраивает содержимое своего Slot штатными DOM/React-средствами.
+Тестовая страница `/embed?id=<cardId>`, которая встраивает Slot своей Config card штатными DOM/React-средствами.
 _Avoid_: tool page, widget host, iframe wrapper (как обязательная модель)
