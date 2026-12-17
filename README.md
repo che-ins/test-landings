@@ -30,13 +30,11 @@ npm run build
 
 ## Деплой на GitHub Pages
 
-Цель: push в `main` → GitHub Actions собирает static export (`npm ci` → `npm run build`) и публикует artifact на Pages (официальные `actions/upload-pages-artifact` / `deploy-pages`).
-
-Пока workflow в `.github/workflows/` ещё не заведён — после появления файла и настройки Source ниже деплой идёт сам.
+Push в `main` → [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): `npm ci` → `npm run build` → upload `./out` → deploy Pages. Ручной запуск — `workflow_dispatch`.
 
 ### Включение Pages (человек)
 
-Агенту может не хватить прав — один раз вручную в настройках репозитория:
+Один раз в настройках репозитория (агенту может не хватить прав):
 
 1. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
 2. Убедиться, что Actions разрешены для репозитория.

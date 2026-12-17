@@ -133,6 +133,12 @@
 - **Why:** QA не должен читать доменный жаргон (Config card / Slot / blur); длинные сниппеты и проверка без потери Config.
 - **Rejected:** оставлять англ./жаргонные подсказки; фиксированная высота HTML.
 
+## 2026-12-17 — Pages deploy without configure-pages Next inject
+
+- **Decision:** Workflow `.github/workflows/deploy-pages.yml` — checkout, Node 20, `npm ci`, `npm run build`, `upload-pages-artifact` (`./out`), `deploy-pages`. Без `actions/configure-pages` + `static_site_generator: next`.
+- **Why:** `basePath: /test-landings` и `images.unoptimized` уже в `next.config.ts`; автоinject из starter-workflow мог бы конфликтовать. Ticket 05 + README human-чеклист Source=GitHub Actions.
+- **Rejected:** полный starter nextjs.yml с configure-pages; ручной `gh-pages` branch.
+
 ## 2026-12-17 — ESLint React + FSD + padding
 
 - **Decision:** `eslint` ~9.39; deps `eslint-plugin-react` / `react-hooks` / `jsx-a11y` / `boundaries` / `import` / `sonarjs` + `eslint-import-resolver-typescript`. Поверх `eslint-config-next`: react recommended + jsx-runtime, hooks recommended-latest, jsx-a11y recommended; `react-in-jsx-scope` / `prop-types` off. FSD как casco/ifl: `boundaries/element-types` + `import/order` с `@/` pathGroups. Пустые строки: `padding-line-between-statements`. Как casco: `complexity` / `max-depth` / `max-params` / `max-lines-per-function` + sonarjs cognitive / duplicate-string / identical-functions / collapsible-if. React-плагины в flat config не перерегистрируем (redefine с next).

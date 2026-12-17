@@ -4,8 +4,8 @@
 
 **Blocked by:** 01 (Static export foundation and shell)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Workflow: checkout, Node, `npm ci`, `npm run build`, upload artifact / deploy GitHub Pages (official actions)
-- [ ] README: Config → Embed по `cardId`, деплой Pages, human-чеклист включения Pages в настройках репо
-- [ ] GLOSSARY.md: Sandbox, Config, Config card, Slot, Embed page
+- [x] Workflow: checkout, Node, `npm ci`, `npm run build`, upload artifact / deploy GitHub Pages (official actions)
+- [x] README: Config → Embed по `cardId`, деплой Pages, human-чеклист включения Pages в настройках репо
+- [x] GLOSSARY.md: Sandbox, Config, Config card, Slot, Embed page
